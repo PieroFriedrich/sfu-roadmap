@@ -74,6 +74,52 @@
     "source": "2027/spring/cmpt/225/d100"
   },
   {
+    "id": "CMPT 295",
+    "title": "Introduction to Computer Systems",
+    "units": 4,
+    "prereqText": "Either (MACM 101 and (CMPT 125 or CMPT 135)) or (MATH 151 and CMPT 102 for students in an Applied Physics program), all with a minimum grade of C-.",
+    "prereq": {
+      "any": [
+        {
+          "all": [
+            {
+              "course": "MACM 101",
+              "minGrade": "C-"
+            },
+            {
+              "any": [
+                {
+                  "course": "CMPT 125",
+                  "minGrade": "C-"
+                },
+                {
+                  "course": "CMPT 135",
+                  "minGrade": "C-"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "all": [
+            {
+              "course": "MATH 151",
+              "minGrade": "C-"
+            },
+            {
+              "course": "CMPT 102",
+              "minGrade": "C-"
+            },
+            {
+              "other": "Student in an Applied Physics program"
+            }
+          ]
+        }
+      ]
+    },
+    "source": "2027/spring/cmpt/295/d100"
+  },
+  {
     "id": "MACM 101",
     "title": "Discrete Mathematics I",
     "units": 3,
@@ -106,5 +152,31 @@
       ]
     },
     "source": "2027/spring/macm/101/b100"
+  },
+  {
+    "id": "STAT 270",
+    "title": "Introduction to Probability and Statistics",
+    "units": 3,
+    "prereqText": "or Corequisite: MATH 152 or 155 or 158, with a minimum grade of C-. Students wishing an intuitive appreciation of a broad range of statistical strategies may wish to take STAT 100 first.",
+    "prereq": {
+      "any": [
+        {
+          "course": "MATH 152",
+          "minGrade": "C-",
+          "concurrent": true
+        },
+        {
+          "course": "MATH 155",
+          "minGrade": "C-",
+          "concurrent": true
+        },
+        {
+          "course": "MATH 158",
+          "minGrade": "C-",
+          "concurrent": true
+        }
+      ]
+    },
+    "source": "2027/spring/stat/270/d100"
   }
 ]
