@@ -18,21 +18,54 @@ const EMPTY: Progress = { grades: {}, otherMet: [], excluded: [], maxPerTerm: 4 
 const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((v) => typeof v === 'string') : []
 
-/** Reads saved progress, ignoring anything missing or damaged. */
+/** Builds progress from untrusted data, dropping anything missing or damaged. */
+function clean(saved: Record<string, unknown>): Progress {
+  const grades = Object.entries(saved.grades ?? {}).filter(([, g]) => GRADES.includes(g as Grade))
+  const max = saved.maxPerTerm as number
+  return {
+    grades: Object.fromEntries(grades) as Grades,
+    otherMet: strings(saved.otherMet),
+    excluded: strings(saved.excluded),
+    maxPerTerm: Number.isInteger(max) && max >= 1 && max <= 6 ? max : EMPTY.maxPerTerm,
+  }
+}
+
 function load(): Progress {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}')
-    const grades = Object.entries(saved.grades ?? {}).filter(([, g]) => GRADES.includes(g as Grade))
-    const max = saved.maxPerTerm
-    return {
-      grades: Object.fromEntries(grades) as Grades,
-      otherMet: strings(saved.otherMet),
-      excluded: strings(saved.excluded),
-      maxPerTerm: Number.isInteger(max) && max >= 1 && max <= 6 ? max : EMPTY.maxPerTerm,
-    }
+    return clean(JSON.parse(localStorage.getItem(KEY) ?? '{}'))
   } catch {
     return EMPTY
   }
+}
+
+const BACKUP_APP = 'sfu-roadmap'
+const BACKUP_VERSION = 1
+
+export function toBackup(progress: Progress): string {
+  const backup = {
+    app: BACKUP_APP,
+    version: BACKUP_VERSION,
+    exportedAt: new Date().toISOString(),
+    progress,
+  }
+  return JSON.stringify(backup, null, 2)
+}
+
+/** Reads a backup file. Throws a message for the user if it isn't one. */
+export function fromBackup(text: string): Progress {
+  let backup
+  try {
+    backup = JSON.parse(text)
+  } catch {
+    throw new Error("This file isn't a roadmap backup.")
+  }
+  if (backup?.app !== BACKUP_APP || typeof backup.progress !== 'object' || !backup.progress) {
+    throw new Error("This file isn't a roadmap backup.")
+  }
+  if (backup.version !== BACKUP_VERSION) {
+    throw new Error('This backup was made by a different version of the app.')
+  }
+  return clean(backup.progress)
 }
 
 /** Your progress, saved in this browser. */

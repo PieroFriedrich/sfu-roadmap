@@ -32,7 +32,8 @@ Always start Claude **in this folder**, so it finds this project's `.claude/`.
 - `scripts/fetch-course.mjs`: copies a course's facts from SFU with `npm run course:fetch -- CMPT 225`
 - `src/data/courses.json`: CMPT 120, CMPT 125, CMPT 225 and MACM 101
 - `src/lib/prereqs.ts`: `meetsGrade`, `isUnlocked` and `planTerms`, with tests
-- `src/App.tsx`: courses shown as completed, available or locked, with a suggested order. The graph comes in Step 7.
+- `src/App.tsx`: courses shown as completed, available or locked, with a suggested order. The graph comes in Step 8.
+- `src/Backup.tsx`: exports your progress to a file and imports it again. Progress is otherwise saved only in your browser.
 
 **Who does what with course data:** the script copies SFU's text exactly, Claude translates it into `prereq`, and your agent checks the translation.
 
@@ -116,13 +117,30 @@ It has no edit tools, so it can only report. It doesn't need the web, because th
 
 Repeat for the Computing Science lower-division courses, using the list in SFU's current degree requirements. To check for changes at SFU later, run `course:fetch` on a course again: it tells you if the text changed.
 
-## Step 7: Roadmap graph (after the course data is in)
+## Step 7: Optional accounts (after the course list is filled in)
+Nobody has to sign up. Until this step, export a backup after each term.
+
+| | Without an account | With an account |
+|---|---|---|
+| Progress saved in | This browser (localStorage) | The database, on any device |
+| Export and import | Yes | Yes |
+
+- Use Neon for the database and sign-in, so the app never handles passwords itself.
+- Put the app online; an account only helps other devices once they can reach it.
+- Store progress per user, with database rules (row-level security) so each person can only read and change their own.
+- Keep course data in `courses.json`. Only personal progress goes in the database.
+- On first sign-in, offer to copy this browser's progress into the account. If the account already has progress, ask which to keep; never overwrite silently.
+- Test with two accounts that neither can see the other's grades.
+- Before starting, check Neon's and the web host's current free-plan limits.
+- **Your exercise:** write a second rule covering how Claude may touch the database, such as asking before any change to real data.
+
+## Step 8: Roadmap graph (after the course data is in)
 A NeetCode-style roadmap: courses are boxes, arrows run from prerequisite to course, and color shows completed, available or locked. Clicking a course opens its details.
 - Use React Flow (`@xyflow/react`) for the graph and `@dagrejs/dagre` for automatic layout.
 - Build the arrows from `prereq`; never store them separately.
 - Draw `any` groups differently, such as dashed arrows labelled "one of", so options don't look like requirements.
 
-## Step 8: Extra course data (later)
+## Step 9: Extra course data (later)
 Keep it out of `courses.json`, because it changes often and is less certain than SFU's requirements. Each file is keyed by course ID or professor name:
 
 | File | Contents | Source |

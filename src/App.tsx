@@ -1,4 +1,5 @@
 import './App.css'
+import { Backup } from './Backup.tsx'
 import { courses } from './data/courses.ts'
 import { isUnlocked, listRequirements, meetsGrade, planTerms } from './lib/prereqs.ts'
 import { useProgress } from './lib/progress.ts'
@@ -170,6 +171,8 @@ export default function App() {
           </ul>
         </details>
       )}
+
+      <Backup progress={progress} onImport={setProgress} />
     </main>
   )
 }

@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Track Claude Code files here, overriding the global ignore list
+!CLAUDE.md
+!.claude/
+.claude/settings.local.json
