@@ -27,6 +27,33 @@
     "source": "2027/spring/cmpt/125/d100"
   },
   {
+    "id": "CMPT 201",
+    "title": "Systems Programming",
+    "units": 4,
+    "prereqText": "(CMPT 125 or CMPT 135) and MACM 101, both with a minimum grade of C-.",
+    "prereq": {
+      "all": [
+        {
+          "any": [
+            {
+              "course": "CMPT 125",
+              "minGrade": "C-"
+            },
+            {
+              "course": "CMPT 135",
+              "minGrade": "C-"
+            }
+          ]
+        },
+        {
+          "course": "MACM 101",
+          "minGrade": "C-"
+        }
+      ]
+    },
+    "source": "2027/spring/cmpt/201/d100"
+  },
+  {
     "id": "CMPT 225",
     "title": "Data Structures and Programming",
     "units": 3,

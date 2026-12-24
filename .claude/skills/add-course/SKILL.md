@@ -10,3 +10,4 @@ Add $dept $number to `src/data/courses.json`.
    Mention any corequisites it printed.
 3. Run `npm test`.
 4. List prerequisite courses missing from the file, but do not add them.
+5. Use the prereq-checker agent on $dept $number. Report what it finds, and ask before fixing anything.

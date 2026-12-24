@@ -3,7 +3,7 @@
 ## Context
 You applied to SFU for Computing Science and want an app that puts your courses in a valid order. The real goal is learning Claude Code's rules, skills and agents. **Claude writes the app code. You write `CLAUDE.md`, the rule, the skill and the agent, and Claude reviews them.**
 
-**Progress:** Steps 1 and 2 are done. Next is Step 3.
+**Progress:** Steps 1 to 5 are done. Next is Step 6.
 
 ## The three concepts
 
@@ -115,7 +115,43 @@ It has no edit tools, so it can only report. It doesn't need the web, because th
 2. `prereq-checker` verifies it.
 3. You run `/code-review`, fix what matters and commit.
 
-Repeat for the Computing Science lower-division courses, using the list in SFU's current degree requirements. To check for changes at SFU later, run `course:fetch` on a course again: it tells you if the text changed.
+Then connect them by adding this last step to `/add-course`:
+```markdown
+5. Use the prereq-checker agent on $dept $number. Report what it finds, and ask before fixing anything.
+```
+
+### Lower-division courses to add
+From the [Computing Science Major, Spring 2027 calendar](https://www.sfu.ca/students/calendar/2027/spring/programs/computing-science/major/bachelor-of-science-or-bachelor-of-arts.html). Ticked courses are already in `courses.json`.
+
+**All of:**
+- [ ] CMPT 105W: Social Issues and Communication Strategies in Computing Science
+- [x] CMPT 120: Introduction to Computing Science and Programming I
+- [x] CMPT 125: Introduction to Computing Science and Programming II
+- [x] CMPT 201: Systems Programming
+- [ ] CMPT 210: Probability and Computing
+- [x] CMPT 225: Data Structures and Programming
+- [ ] CMPT 276: Introduction to Software Engineering
+- [x] CMPT 295: Introduction to Computer Systems
+- [x] MACM 101: Discrete Mathematics I
+- [ ] STAT 271: Probability and Statistics for Computing Science
+
+**One first calculus course:**
+- [ ] MATH 150: Calculus I with Review
+- [ ] MATH 151: Calculus I
+
+**One second calculus course:**
+- [ ] MATH 152: Calculus II
+
+**One linear algebra course:**
+- [ ] MATH 232: Applied Linear Algebra
+- [ ] MATH 240: Algebra I: Linear Algebra
+
+- Add both options in a group; in the app, untick "Plan to take" on the one you won't take.
+- SFU also accepts MATH 154 or 157 for first calculus and MATH 155 or 158 for second, but only with a B+ or better and the school's permission. They are left out here.
+- SFU requires a CGPA of at least 2.40 for 200-level and higher CMPT courses. The app doesn't check this.
+- Requirements can change between calendars. Confirm with an advisor which calendar applies to you.
+
+To check for changes at SFU later, run `course:fetch` on a course again: it tells you if the text changed.
 
 ## Step 7: Optional accounts (after the course list is filled in)
 Nobody has to sign up. Until this step, export a backup after each term.
