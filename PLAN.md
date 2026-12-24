@@ -1,7 +1,9 @@
 # SFU prerequisite roadmap: learn Claude Code by building it
 
 ## Context
-You applied to SFU for Computing Science and want an app that puts your courses in a valid order. The real goal is learning Claude Code's rules, skills and agents. **You write the files; Claude guides and reviews.** `Pre-requisites-Roadmap/` is empty, so this starts from zero.
+You applied to SFU for Computing Science and want an app that puts your courses in a valid order. The real goal is learning Claude Code's rules, skills and agents. **Claude writes the app code. You write `CLAUDE.md`, the rule, the skill and the agent, and Claude reviews them.**
+
+**Progress:** Steps 1 and 2 are done. Next is Step 3.
 
 ## The three concepts
 
@@ -9,7 +11,7 @@ You applied to SFU for Computing Science and want an app that puts your courses 
 |---|---|---|---|
 | **Rule** | Standing instructions | Automatically: always, or when Claude touches matching files | How course data must be written |
 | **Skill** | A command you write: a saved procedure | You type `/name`, or Claude picks it from its description | `/add-course CMPT 225` |
-| **Agent** | A separate worker with its own context and tools | Claude delegates, or you ask for it | Checks your data against SFU |
+| **Agent** | A separate worker with its own context and tools | Claude delegates, or you ask for it | Checks your data against SFU's text |
 
 `CLAUDE.md` is the project-wide version of a rule: short facts Claude needs every session.
 
@@ -25,42 +27,32 @@ claude
 ```
 Always start Claude **in this folder**, so it finds this project's `.claude/`.
 
-## Step 2: Build the small core
-Ask Claude in plan mode (Shift+Tab cycles modes) to guide you through:
-- `src/data/courses.json`: start with CMPT 125, CMPT 225 and MACM 101
-- `src/lib/prereqs.ts`: `meetsGrade(earned, minimum)`, `isUnlocked(course, grades)` and a term-by-term ordering, with Vitest tests
-- `src/App.tsx`: courses shown as completed, available or locked. The graph comes in Step 7.
+## Step 2: Build the small core (done, written by Claude)
+- `src/types.ts`: the shape of a course and its prerequisites
+- `scripts/fetch-course.mjs`: copies a course's facts from SFU with `npm run course:fetch -- CMPT 225`
+- `src/data/courses.json`: CMPT 120, CMPT 125, CMPT 225 and MACM 101
+- `src/lib/prereqs.ts`: `meetsGrade`, `isUnlocked` and `planTerms`, with tests
+- `src/App.tsx`: courses shown as completed, available or locked, with a suggested order. The graph comes in Step 7.
 
-Prerequisites need nested AND/OR, not a flat list. SFU's Fall 2025 text for CMPT 225 is:
-> (MACM 101 and (CMPT 125, CMPT 129 or CMPT 135)) or (ENSC 251 and ENSC 252), all with a minimum grade of C-.
+**Who does what with course data:** the script copies SFU's text exactly, Claude translates it into `prereq`, and your agent checks the translation.
 
+`prereq` is `null` when nothing is required. Otherwise it nests these:
+
+| Form | Meaning |
+|---|---|
+| `{ "course": "MACM 101", "minGrade": "C-" }` | A course. `minGrade` is `null` if SFU states none |
+| `{ "course": "MATH 152", "minGrade": "C-", "concurrent": true }` | May also be taken in the same term |
+| `{ "other": "One W course" }` | Not a specific course; you tick it off in the app |
+| `{ "all": [...] }` | Every item is required |
+| `{ "any": [...] }` | One item is enough |
+
+For example, CMPT 125 needs "CMPT 120 or CMPT 130, with a minimum grade of C-":
 ```json
-{
-  "id": "CMPT 225",
-  "title": "Data Structures and Programming",
-  "units": 3,
-  "prereqText": "<exact SFU text>",
-  "prereq": { "any": [
-    { "all": [
-      { "course": "MACM 101", "minGrade": "C-" },
-      { "any": [
-        { "course": "CMPT 125", "minGrade": "C-" },
-        { "course": "CMPT 129", "minGrade": "C-" },
-        { "course": "CMPT 135", "minGrade": "C-" }
-      ] }
-    ] },
-    { "all": [
-      { "course": "ENSC 251", "minGrade": "C-" },
-      { "course": "ENSC 252", "minGrade": "C-" }
-    ] }
-  ] },
-  "source": "2025/fall/cmpt/225/d100"
-}
+{ "any": [
+  { "course": "CMPT 120", "minGrade": "C-" },
+  { "course": "CMPT 130", "minGrade": "C-" }
+] }
 ```
-
-`minGrade` sits on each prerequisite because grades can differ within one course's requirements. Use `null` when SFU states no grade.
-
-Your progress stores the grade you earned, such as `{ "MACM 101": "B+" }`. A course counts only if that grade meets `minGrade`.
 
 ## Step 3: CLAUDE.md and your first rule
 Run `/init`, then trim the result to the commands, the folder layout and the app's purpose.
@@ -71,12 +63,13 @@ Write `.claude/rules/course-data.md`:
 paths:
   - "src/data/**/*.json"
 ---
-- Copy `prereqText` word for word from SFU. Never fill in a prerequisite from memory.
-- Write `prereq` using only nested `all` and `any`. "A, B or C" means `any`.
+- Get course facts with `npm run course:fetch -- <DEPT> <NUMBER>`. Never edit `prereqText` or fill in a prerequisite from memory.
+- Write `prereq` from `prereqText`, using only `course`, `other`, `all` and `any`. "A, B or C" means `any`.
+- Use `other` for requirements that aren't a specific course, and `"concurrent": true` for courses that may be taken in the same term.
+- Recommendations are not requirements. Leave them out of `prereq`, and use `null` if nothing is required.
 - Give every prerequisite a `minGrade`, or `null` if SFU states none. "All with a minimum grade of X" applies to each one.
-- Every course needs a `source`.
 ```
-**Try it:** in a new session, ask Claude to add a course without mentioning the format. Then remove the rule, repeat, and compare.
+**Try it:** in a new session, ask Claude to add CMPT 201 without mentioning the format. Then remove the rule, repeat, and compare.
 
 ## Step 4: Your first skill
 Write `.claude/skills/add-course/SKILL.md`:
@@ -88,32 +81,31 @@ arguments: [dept, number]
 disable-model-invocation: true
 ---
 Add $dept $number to `src/data/courses.json`.
-1. With curl, list sections: `https://www.sfu.ca/bin/wcm/course-outlines?<year>/<term>/<dept>/<number>` (lowercase).
-   Start with the current term and go back until one exists.
-2. Fetch one section by adding `/<section>`, such as `/d100`.
-   Use `info.title`, `info.units`, `info.prerequisites` and `info.corequisites`.
-3. Read `src/data/courses.json`, then add the course in the same format. Mention any corequisites.
-4. Run the tests. List prerequisite courses missing from the file, but do not add them.
+1. Run `npm run course:fetch -- $dept $number`. If it fails, stop and report the error.
+2. If it says `prereq` is needed, write it from `prereqText`, in the same format as the other courses.
+   Mention any corequisites it printed.
+3. Run `npm test`.
+4. List prerequisite courses missing from the file, but do not add them.
 ```
 `disable-model-invocation: true` means only you can start it.
 
-**Try it:** `/add-course MACM 101`, then `/add-course CMPT 295`.
+**Try it:** `/add-course CMPT 295`, then `/add-course STAT 270`, which has a course you can take at the same time.
 
 ## Step 5: Your first agent
 Write `.claude/agents/prereq-checker.md`:
 ```markdown
 ---
 name: prereq-checker
-description: Checks courses.json against SFU outlines. Use after courses are added or changed.
-tools: Read, Grep, Glob, WebFetch
+description: Checks that prereq matches prereqText in courses.json. Use after courses are added or changed.
+tools: Read, Grep
 model: sonnet
 ---
-For each course you are given, fetch the outline named in `source` from
-`https://www.sfu.ca/bin/wcm/course-outlines?<source>`.
-Compare `prereqText` with SFU's text, and `prereq` with its and/or logic and minimum grades.
+For each course you are given, read its entry in `src/data/courses.json`.
+Work out the and/or logic, minimum grades and same-term courses from `prereqText` first.
+Then compare your version with `prereq`. Recommendations should not be in `prereq`.
 Report each mismatch with both versions. Never edit files.
 ```
-It has no edit tools, so it can only report. It also starts without the reasoning of the session that added the data, which makes it a better checker.
+It has no edit tools, so it can only report. It doesn't need the web, because the script already copied SFU's text exactly. It also starts without the reasoning of the session that added the data, which makes it a better checker.
 
 **Try it:** change one `any` to `all`, then ask "Use the prereq-checker agent on CMPT 225". It should catch the error.
 
@@ -122,7 +114,7 @@ It has no edit tools, so it can only report. It also starts without the reasonin
 2. `prereq-checker` verifies it.
 3. You run `/code-review`, fix what matters and commit.
 
-Repeat for the Computing Science lower-division courses.
+Repeat for the Computing Science lower-division courses, using the list in SFU's current degree requirements. To check for changes at SFU later, run `course:fetch` on a course again: it tells you if the text changed.
 
 ## Step 7: Roadmap graph (after the course data is in)
 A NeetCode-style roadmap: courses are boxes, arrows run from prerequisite to course, and color shows completed, available or locked. Clicking a course opens its details.
@@ -162,10 +154,7 @@ Keep it out of `courses.json`, because it changes often and is less certain than
 On your version (2.1.358), `/agents` no longer opens a creation wizard; you edit files in `.claude/agents/`.
 
 ## Verification
-- `npx vitest run`: CMPT 225 is locked with only MACM 101 completed, and unlocked with MACM 101 + CMPT 125 or with ENSC 251 + ENSC 252, all at C- or better. A D in MACM 101 keeps it locked.
+- `npm test`: CMPT 225 is locked with only MACM 101 completed, and unlocked with MACM 101 + CMPT 125 or with ENSC 251 + ENSC 252, all at C- or better. A D in MACM 101 keeps it locked.
 - `npm run dev`: entering grades unlocks the right ones.
 - The rule, skill and agent each pass their "Try it" test.
 - Before enrolling, confirm the order with SFU's current calendar or an advisor. Outlines describe past offerings, and transfer credit or admission conditions can change your path.
-
-## After approval
-Claude starts with Step 1, one step at a time. You run the commands and write the files; Claude reviews each before moving on.

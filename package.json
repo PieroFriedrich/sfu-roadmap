@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "course:fetch": "node scripts/fetch-course.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

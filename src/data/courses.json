@@ -1,0 +1,110 @@
+[
+  {
+    "id": "CMPT 120",
+    "title": "Introduction to Computing Science and Programming I",
+    "units": 3,
+    "prereqText": "BC Math 12 or equivalent is recommended.",
+    "prereq": null,
+    "source": "2027/spring/cmpt/120/d100"
+  },
+  {
+    "id": "CMPT 125",
+    "title": "Introduction to Computing Science and Programming II",
+    "units": 3,
+    "prereqText": "CMPT 120 or CMPT 130, with a minimum grade of C-.",
+    "prereq": {
+      "any": [
+        {
+          "course": "CMPT 120",
+          "minGrade": "C-"
+        },
+        {
+          "course": "CMPT 130",
+          "minGrade": "C-"
+        }
+      ]
+    },
+    "source": "2027/spring/cmpt/125/d100"
+  },
+  {
+    "id": "CMPT 225",
+    "title": "Data Structures and Programming",
+    "units": 3,
+    "prereqText": "(MACM 101 and (CMPT 125, CMPT 129 or CMPT 135)) or (ENSC 251 and ENSC 252), all with a minimum grade of C-.",
+    "prereq": {
+      "any": [
+        {
+          "all": [
+            {
+              "course": "MACM 101",
+              "minGrade": "C-"
+            },
+            {
+              "any": [
+                {
+                  "course": "CMPT 125",
+                  "minGrade": "C-"
+                },
+                {
+                  "course": "CMPT 129",
+                  "minGrade": "C-"
+                },
+                {
+                  "course": "CMPT 135",
+                  "minGrade": "C-"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "all": [
+            {
+              "course": "ENSC 251",
+              "minGrade": "C-"
+            },
+            {
+              "course": "ENSC 252",
+              "minGrade": "C-"
+            }
+          ]
+        }
+      ]
+    },
+    "source": "2027/spring/cmpt/225/d100"
+  },
+  {
+    "id": "MACM 101",
+    "title": "Discrete Mathematics I",
+    "units": 3,
+    "prereqText": "BC Pre-Calculus 12 or BC Calculus 12 (or equivalent), or any of MATH 100, 150, 151, 154, 157.",
+    "prereq": {
+      "any": [
+        {
+          "other": "BC Pre-Calculus 12 or BC Calculus 12 (or equivalent)"
+        },
+        {
+          "course": "MATH 100",
+          "minGrade": null
+        },
+        {
+          "course": "MATH 150",
+          "minGrade": null
+        },
+        {
+          "course": "MATH 151",
+          "minGrade": null
+        },
+        {
+          "course": "MATH 154",
+          "minGrade": null
+        },
+        {
+          "course": "MATH 157",
+          "minGrade": null
+        }
+      ]
+    },
+    "source": "2027/spring/macm/101/b100"
+  }
+]
