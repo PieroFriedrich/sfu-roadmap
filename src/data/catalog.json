@@ -11,12 +11,24 @@
     "title": "Introduction to Computing Science and Programming II",
     "units": 3
   },
+  "CMPT 130": {
+    "title": "Introduction to Computer Programming I",
+    "units": 3
+  },
+  "CMPT 135": {
+    "title": "Introduction to Computer Programming II",
+    "units": 3
+  },
   "CMPT 201": {
     "title": "Systems Programming",
     "units": 4
   },
   "CMPT 210": {
     "title": "Probability and Computing",
+    "units": 3
+  },
+  "CMPT 213": {
+    "title": "Object Oriented Design in Java",
     "units": 3
   },
   "CMPT 225": {
@@ -251,6 +263,14 @@
     "title": "Special Topics in Programming Languages",
     "units": 3
   },
+  "CMPT 494": {
+    "title": "Software Systems Program Capstone Project I",
+    "units": 3
+  },
+  "CMPT 495": {
+    "title": "Software Systems Capstone Project II",
+    "units": 3
+  },
   "CMPT 496": {
     "title": "Directed Studies",
     "units": 3
@@ -265,6 +285,10 @@
   },
   "CMPT 499": {
     "title": "Special Topics in Computer Hardware",
+    "units": 3
+  },
+  "ENSC 105W": {
+    "title": "Process, Form, and Convention in Professional Genres",
     "units": 3
   },
   "MACM 101": {
@@ -337,6 +361,14 @@
   },
   "MATH 343": {
     "title": "Applied Discrete Mathematics",
+    "units": 3
+  },
+  "MSE 101W": {
+    "title": "Process, Form, and Convention in Professional Genres",
+    "units": 3
+  },
+  "SEE 101W": {
+    "title": "Process, Form and Convention in Professional Genres",
     "units": 3
   },
   "STAT 271": {

@@ -3,7 +3,7 @@
 ## Context
 You applied to SFU for Computing Science and want an app that puts your courses in a valid order. The real goal is learning Claude Code's rules, skills and agents. **Claude writes the app code. You write `CLAUDE.md`, the rule, the skill and the agent, and Claude reviews them.**
 
-**Progress:** Steps 1 to 5 are done. Next is Step 6.
+**Progress:** Steps 1 to 5 and 7 are done. In Step 6, only `/code-review` is left.
 
 ## The three concepts
 
@@ -124,27 +124,27 @@ Then connect them by adding this last step to `/add-course`:
 From the [Computing Science Major, Spring 2027 calendar](https://www.sfu.ca/students/calendar/2027/spring/programs/computing-science/major/bachelor-of-science-or-bachelor-of-arts.html). Ticked courses are already in `courses.json`.
 
 **All of:**
-- [ ] CMPT 105W: Social Issues and Communication Strategies in Computing Science
+- [x] CMPT 105W: Social Issues and Communication Strategies in Computing Science
 - [x] CMPT 120: Introduction to Computing Science and Programming I
 - [x] CMPT 125: Introduction to Computing Science and Programming II
 - [x] CMPT 201: Systems Programming
-- [ ] CMPT 210: Probability and Computing
+- [x] CMPT 210: Probability and Computing
 - [x] CMPT 225: Data Structures and Programming
-- [ ] CMPT 276: Introduction to Software Engineering
+- [x] CMPT 276: Introduction to Software Engineering
 - [x] CMPT 295: Introduction to Computer Systems
 - [x] MACM 101: Discrete Mathematics I
-- [ ] STAT 271: Probability and Statistics for Computing Science
+- [x] STAT 271: Probability and Statistics for Computing Science
 
 **One first calculus course:**
-- [ ] MATH 150: Calculus I with Review
-- [ ] MATH 151: Calculus I
+- [x] MATH 150: Calculus I with Review
+- [x] MATH 151: Calculus I
 
 **One second calculus course:**
-- [ ] MATH 152: Calculus II
+- [x] MATH 152: Calculus II
 
 **One linear algebra course:**
-- [ ] MATH 232: Applied Linear Algebra
-- [ ] MATH 240: Algebra I: Linear Algebra
+- [x] MATH 232: Applied Linear Algebra
+- [x] MATH 240: Algebra I: Linear Algebra
 
 - Add both options in a group. In the app, choose your program, then tick "Plan to take" on the option you want.
 - SFU also accepts MATH 154 or 157 for first calculus and MATH 155 or 158 for second, but only with a B+ or better and the school's permission. They are left out here.

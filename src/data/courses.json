@@ -1,5 +1,13 @@
 [
   {
+    "id": "CMPT 105W",
+    "title": "Social Issues and Communication Strategies in Computing Science",
+    "units": 3,
+    "prereqText": "",
+    "prereq": null,
+    "source": "2027/spring/cmpt/105w/d100"
+  },
+  {
     "id": "CMPT 120",
     "title": "Introduction to Computing Science and Programming I",
     "units": 3,
@@ -27,6 +35,51 @@
     "source": "2027/spring/cmpt/125/d100"
   },
   {
+    "id": "CMPT 130",
+    "title": "Introduction to Computer Programming I",
+    "units": 3,
+    "prereqText": "BC Math 12 (or equivalent, or any of MATH 100, 150, 151, 154, or 157, with a minimum grade of C-).",
+    "prereq": {
+      "any": [
+        {
+          "other": "BC Math 12 (or equivalent)"
+        },
+        {
+          "course": "MATH 100",
+          "minGrade": "C-"
+        },
+        {
+          "course": "MATH 150",
+          "minGrade": "C-"
+        },
+        {
+          "course": "MATH 151",
+          "minGrade": "C-"
+        },
+        {
+          "course": "MATH 154",
+          "minGrade": "C-"
+        },
+        {
+          "course": "MATH 157",
+          "minGrade": "C-"
+        }
+      ]
+    },
+    "source": "2026/fall/cmpt/130/d100"
+  },
+  {
+    "id": "CMPT 135",
+    "title": "Introduction to Computer Programming II",
+    "units": 3,
+    "prereqText": "CMPT 130 with a minimum grade of C-.",
+    "prereq": {
+      "course": "CMPT 130",
+      "minGrade": "C-"
+    },
+    "source": "2027/spring/cmpt/135/d100"
+  },
+  {
     "id": "CMPT 201",
     "title": "Systems Programming",
     "units": 4,
@@ -52,6 +105,60 @@
       ]
     },
     "source": "2027/spring/cmpt/201/d100"
+  },
+  {
+    "id": "CMPT 210",
+    "title": "Probability and Computing",
+    "units": 3,
+    "prereqText": "MACM 101, MATH 152, CMPT 125 or CMPT 135, and (MATH 240 or MATH 232), all with a minimum grade of C-.",
+    "prereq": {
+      "all": [
+        {
+          "course": "MACM 101",
+          "minGrade": "C-"
+        },
+        {
+          "course": "MATH 152",
+          "minGrade": "C-"
+        },
+        {
+          "any": [
+            {
+              "course": "CMPT 125",
+              "minGrade": "C-"
+            },
+            {
+              "course": "CMPT 135",
+              "minGrade": "C-"
+            }
+          ]
+        },
+        {
+          "any": [
+            {
+              "course": "MATH 240",
+              "minGrade": "C-"
+            },
+            {
+              "course": "MATH 232",
+              "minGrade": "C-"
+            }
+          ]
+        }
+      ]
+    },
+    "source": "2027/spring/cmpt/210/b100"
+  },
+  {
+    "id": "CMPT 213",
+    "title": "Object Oriented Design in Java",
+    "units": 3,
+    "prereqText": "CMPT 225 with a minimum grade of C-.",
+    "prereq": {
+      "course": "CMPT 225",
+      "minGrade": "C-"
+    },
+    "source": "2026/fall/cmpt/213/d100"
   },
   {
     "id": "CMPT 225",
@@ -101,6 +208,64 @@
     "source": "2027/spring/cmpt/225/d100"
   },
   {
+    "id": "CMPT 276",
+    "title": "Introduction to Software Engineering",
+    "units": 3,
+    "prereqText": "One W course, CMPT 225, (MACM 101 or (ENSC 251 and ENSC 252)) and (MATH 151 or MATH 150), all with a minimum grade of C-. MATH 154 or MATH 157 with at least a B+ may be substituted for MATH 151 or MATH 150.",
+    "prereq": {
+      "all": [
+        {
+          "other": "One W course, with a minimum grade of C-"
+        },
+        {
+          "course": "CMPT 225",
+          "minGrade": "C-"
+        },
+        {
+          "any": [
+            {
+              "course": "MACM 101",
+              "minGrade": "C-"
+            },
+            {
+              "all": [
+                {
+                  "course": "ENSC 251",
+                  "minGrade": "C-"
+                },
+                {
+                  "course": "ENSC 252",
+                  "minGrade": "C-"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "any": [
+            {
+              "course": "MATH 151",
+              "minGrade": "C-"
+            },
+            {
+              "course": "MATH 150",
+              "minGrade": "C-"
+            },
+            {
+              "course": "MATH 154",
+              "minGrade": "B+"
+            },
+            {
+              "course": "MATH 157",
+              "minGrade": "B+"
+            }
+          ]
+        }
+      ]
+    },
+    "source": "2027/spring/cmpt/276/d100"
+  },
+  {
     "id": "CMPT 295",
     "title": "Introduction to Computer Systems",
     "units": 4,
@@ -147,6 +312,137 @@
     "source": "2027/spring/cmpt/295/d100"
   },
   {
+    "id": "CMPT 307",
+    "title": "Data Structures and Algorithms",
+    "units": 3,
+    "prereqText": "CMPT 225, (MACM 201 or CMPT 210), (MATH 150 or MATH 151), and (MATH 232 or MATH 240), all with a minimum grade of C-. MATH 154 or MATH 157 with a grade of at least B+ may be substituted for MATH 150 or MATH 151.",
+    "prereq": {
+      "all": [
+        {
+          "course": "CMPT 225",
+          "minGrade": "C-"
+        },
+        {
+          "any": [
+            {
+              "course": "MACM 201",
+              "minGrade": "C-"
+            },
+            {
+              "course": "CMPT 210",
+              "minGrade": "C-"
+            }
+          ]
+        },
+        {
+          "any": [
+            {
+              "course": "MATH 150",
+              "minGrade": "C-"
+            },
+            {
+              "course": "MATH 151",
+              "minGrade": "C-"
+            },
+            {
+              "course": "MATH 154",
+              "minGrade": "B+"
+            },
+            {
+              "course": "MATH 157",
+              "minGrade": "B+"
+            }
+          ]
+        },
+        {
+          "any": [
+            {
+              "course": "MATH 232",
+              "minGrade": "C-"
+            },
+            {
+              "course": "MATH 240",
+              "minGrade": "C-"
+            }
+          ]
+        }
+      ]
+    },
+    "source": "2027/spring/cmpt/307/d100"
+  },
+  {
+    "id": "CMPT 373",
+    "title": "Software Development Methods",
+    "units": 3,
+    "prereqText": "CMPT 276 or 275, with a minimum grade of C-.",
+    "prereq": {
+      "any": [
+        {
+          "course": "CMPT 276",
+          "minGrade": "C-"
+        },
+        {
+          "course": "CMPT 275",
+          "minGrade": "C-"
+        }
+      ]
+    },
+    "source": "2026/fall/cmpt/373/d100"
+  },
+  {
+    "id": "CMPT 376W",
+    "title": "Professional Responsibility and Technical Writing",
+    "units": 3,
+    "prereqText": "CMPT 105W and (CMPT 275 or CMPT 276), with a minimum grade of C-.",
+    "prereq": {
+      "all": [
+        {
+          "course": "CMPT 105W",
+          "minGrade": "C-"
+        },
+        {
+          "any": [
+            {
+              "course": "CMPT 275",
+              "minGrade": "C-"
+            },
+            {
+              "course": "CMPT 276",
+              "minGrade": "C-"
+            }
+          ]
+        }
+      ]
+    },
+    "source": "2027/spring/cmpt/376w/d200"
+  },
+  {
+    "id": "CMPT 473",
+    "title": "Software Testing, Reliability and Security",
+    "units": 3,
+    "prereqText": "(CMPT 275 or CMPT 276) with a minimum grade of C- and 15 upper division CMPT units.",
+    "prereq": {
+      "all": [
+        {
+          "any": [
+            {
+              "course": "CMPT 275",
+              "minGrade": "C-"
+            },
+            {
+              "course": "CMPT 276",
+              "minGrade": "C-"
+            }
+          ]
+        },
+        {
+          "other": "15 upper division CMPT units"
+        }
+      ]
+    },
+    "source": "2026/fall/cmpt/473/d100"
+  },
+  {
     "id": "MACM 101",
     "title": "Discrete Mathematics I",
     "units": 3,
@@ -181,6 +477,181 @@
     "source": "2027/spring/macm/101/b100"
   },
   {
+    "id": "MACM 316",
+    "title": "Numerical Analysis I",
+    "units": 3,
+    "prereqText": "MATH 152 or 155 or 158, and MATH 232 or 240, and computing experience.",
+    "prereq": {
+      "all": [
+        {
+          "any": [
+            {
+              "course": "MATH 152",
+              "minGrade": null
+            },
+            {
+              "course": "MATH 155",
+              "minGrade": null
+            },
+            {
+              "course": "MATH 158",
+              "minGrade": null
+            }
+          ]
+        },
+        {
+          "any": [
+            {
+              "course": "MATH 232",
+              "minGrade": null
+            },
+            {
+              "course": "MATH 240",
+              "minGrade": null
+            }
+          ]
+        },
+        {
+          "other": "Computing experience"
+        }
+      ]
+    },
+    "source": "2027/spring/macm/316/d100"
+  },
+  {
+    "id": "MATH 150",
+    "title": "Calculus I with Review",
+    "units": 4,
+    "prereqText": "Pre-Calculus 12 (or equivalent) with a grade of at least B+, or MATH 100 with a grade of at least B-, or MATH 110 with a grade of at least A-.",
+    "prereq": {
+      "any": [
+        {
+          "other": "Pre-Calculus 12 (or equivalent) with a grade of at least B+"
+        },
+        {
+          "course": "MATH 100",
+          "minGrade": "B-"
+        },
+        {
+          "course": "MATH 110",
+          "minGrade": "A-"
+        }
+      ]
+    },
+    "source": "2027/spring/math/150/d100"
+  },
+  {
+    "id": "MATH 151",
+    "title": "Calculus I",
+    "units": 3,
+    "prereqText": "Pre-Calculus 12 (or equivalent) with a grade of at least A, or MATH 100 with a grade of at least B, or MATH 110 with a grade of at least A.",
+    "prereq": {
+      "any": [
+        {
+          "other": "Pre-Calculus 12 (or equivalent) with a grade of at least A"
+        },
+        {
+          "course": "MATH 100",
+          "minGrade": "B"
+        },
+        {
+          "course": "MATH 110",
+          "minGrade": "A"
+        }
+      ]
+    },
+    "source": "2026/fall/math/151/d100"
+  },
+  {
+    "id": "MATH 152",
+    "title": "Calculus II",
+    "units": 3,
+    "prereqText": "MATH 150 or MATH 151, with a minimum grade of C-; or MATH 154 or MATH 157, with a minimum grade of B.",
+    "prereq": {
+      "any": [
+        {
+          "course": "MATH 150",
+          "minGrade": "C-"
+        },
+        {
+          "course": "MATH 151",
+          "minGrade": "C-"
+        },
+        {
+          "course": "MATH 154",
+          "minGrade": "B"
+        },
+        {
+          "course": "MATH 157",
+          "minGrade": "B"
+        }
+      ]
+    },
+    "source": "2027/spring/math/152/d100"
+  },
+  {
+    "id": "MATH 232",
+    "title": "Applied Linear Algebra",
+    "units": 3,
+    "prereqText": "MATH 150 or 151 or MACM 101, with a minimum grade of C-; or MATH 154 or 157, both with a grade of at least B.",
+    "prereq": {
+      "any": [
+        {
+          "course": "MATH 150",
+          "minGrade": "C-"
+        },
+        {
+          "course": "MATH 151",
+          "minGrade": "C-"
+        },
+        {
+          "course": "MACM 101",
+          "minGrade": "C-"
+        },
+        {
+          "course": "MATH 154",
+          "minGrade": "B"
+        },
+        {
+          "course": "MATH 157",
+          "minGrade": "B"
+        }
+      ]
+    },
+    "source": "2027/spring/math/232/d100"
+  },
+  {
+    "id": "MATH 240",
+    "title": "Algebra I: Linear Algebra",
+    "units": 3,
+    "prereqText": "MATH 150 or 151 or MACM 101, with a minimum grade of C-; or MATH 154 or 157, both with a grade of at least B. Students are advised to have taken MATH 141.",
+    "prereq": {
+      "any": [
+        {
+          "course": "MATH 150",
+          "minGrade": "C-"
+        },
+        {
+          "course": "MATH 151",
+          "minGrade": "C-"
+        },
+        {
+          "course": "MACM 101",
+          "minGrade": "C-"
+        },
+        {
+          "course": "MATH 154",
+          "minGrade": "B"
+        },
+        {
+          "course": "MATH 157",
+          "minGrade": "B"
+        }
+      ]
+    },
+    "source": "2027/spring/math/240/d100"
+  },
+  {
     "id": "STAT 270",
     "title": "Introduction to Probability and Statistics",
     "units": 3,
@@ -205,5 +676,16 @@
       ]
     },
     "source": "2027/spring/stat/270/d100"
+  },
+  {
+    "id": "STAT 271",
+    "title": "Probability and Statistics for Computing Science",
+    "units": 3,
+    "prereqText": "CMPT 210 with a minimum grade of C-.",
+    "prereq": {
+      "course": "CMPT 210",
+      "minGrade": "C-"
+    },
+    "source": "2027/spring/stat/271/d100"
   }
 ]
