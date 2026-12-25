@@ -1,9 +1,12 @@
 [
   {
     "id": "2027/spring/computing-science/major/bachelor-of-science-or-bachelor-of-arts",
+    "path": "computing-science/major/bachelor-of-science-or-bachelor-of-arts",
     "name": "Computing Science Major (Bachelor of Science or Bachelor of Arts)",
-    "calendar": "2027/spring",
-    "source": "https://www.sfu.ca/students/calendar/2027/spring/programs/computing-science/major/bachelor-of-science-or-bachelor-of-arts.html",
+    "calendars": [
+      "2026/fall",
+      "2027/spring"
+    ],
     "text": [
       "Bachelor of Science or Bachelor of Arts",
       "The school offers a general program leading to a bachelor of science (BSc) or bachelor of arts (BA) degree. This undergraduate degree is appropriate for many interdisciplinary areas. Visit www.cs.sfu.ca for information.",

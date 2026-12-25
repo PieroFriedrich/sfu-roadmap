@@ -2,6 +2,7 @@
 // and the title and units of every course it lists into src/data/catalog.json.
 // Usage: npm run program:fetch -- 2027/spring computing-science/major/bachelor-of-science-or-bachelor-of-arts
 //
+// Calendars with the same text share one entry, so they are only translated once.
 // It never writes `requirements`: turning SFU's wording into rules takes judgment.
 import { readFile, writeFile } from 'node:fs/promises'
 
@@ -90,40 +91,124 @@ function parse(page) {
   return { name, text, catalog }
 }
 
+const TERMS = ['spring', 'summer', 'fall']
+
+/** Sorts calendars such as "2027/spring" from oldest to newest. */
+function byDate(a, b) {
+  const [yearA, termA] = a.split('/')
+  const [yearB, termB] = b.split('/')
+  return yearA - yearB || TERMS.indexOf(termA) - TERMS.indexOf(termB)
+}
+
+const sameText = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+
+/** Lines removed from `before` and added in `after`, in order, each with the heading it is under. */
+function diff(before, after) {
+  // common[i][j] is the length of the longest shared sequence of before[i..] and after[j..].
+  const common = Array.from({ length: before.length + 1 }, () => Array(after.length + 1).fill(0))
+  for (let i = before.length - 1; i >= 0; i--) {
+    for (let j = after.length - 1; j >= 0; j--) {
+      common[i][j] =
+        before[i] === after[j]
+          ? common[i + 1][j + 1] + 1
+          : Math.max(common[i + 1][j], common[i][j + 1])
+    }
+  }
+  const changes = []
+  let heading = ''
+  for (let i = 0, j = 0; i < before.length || j < after.length; ) {
+    if (i < before.length && j < after.length && before[i] === after[j]) {
+      if (after[j].startsWith('#')) heading = after[j]
+      i++
+      j++
+    } else if (j === after.length || (i < before.length && common[i + 1][j] >= common[i][j + 1])) {
+      changes.push({ heading, line: `- ${before[i++]}` })
+    } else {
+      changes.push({ heading, line: `+ ${after[j++]}` })
+    }
+  }
+  return changes
+}
+
+function printChanges(changes) {
+  let heading
+  for (const change of changes) {
+    if (change.heading !== heading) console.log(`\n  ${(heading = change.heading)}`)
+    console.log(`  ${change.line}`)
+  }
+  console.log()
+}
+
 async function main() {
   const [calendar, path, ...extra] = process.argv.slice(2)
   if (!/^\d{4}\/(spring|summer|fall)$/.test(calendar ?? '') || !/^[a-z\d-]+(\/[a-z\d-]+)+$/.test(path ?? '') || extra.length) {
     throw new Error('Usage: npm run program:fetch -- 2027/spring computing-science/major/bachelor-of-science-or-bachelor-of-arts')
   }
 
-  const source = `${CALENDAR}/${calendar}/programs/${path}.html`
-  const response = await fetch(source, { signal: AbortSignal.timeout(30_000) })
-  if (!response.ok) throw new Error(`SFU returned ${response.status} for ${source}`)
+  const url = `${CALENDAR}/${calendar}/programs/${path}.html`
+  const response = await fetch(url, { signal: AbortSignal.timeout(30_000) })
+  if (!response.ok) throw new Error(`SFU returned ${response.status} for ${url}`)
   const { name, text, catalog: found } = parse(await response.text())
 
-  const id = `${calendar}/${path}`
+  // Each entry is one version of a program, shared by every calendar with the same text.
   const programs = JSON.parse(await readFile(PROGRAMS, 'utf8'))
   const catalog = JSON.parse(await readFile(CATALOG, 'utf8'))
-  const old = programs.find((p) => p.id === id)
-  const keep = old?.requirements !== undefined && JSON.stringify(old.text) === JSON.stringify(text)
+  const newest = programs.flatMap((p) => p.calendars).sort(byDate).at(-1)
+  const versions = programs.filter((p) => p.path === path)
+  const holder = versions.find((p) => p.calendars.includes(calendar))
+  const match = versions.find((p) => sameText(p.text, text))
 
-  const program = { id, name, calendar, source, text, ...(keep && { note: old.note, requirements: old.requirements }) }
+  let version = match
+  let before // the version to compare a new or changed text with
+  if (holder && holder !== match) {
+    if (match || holder.calendars.length > 1) {
+      throw new Error(
+        `SFU changed the ${calendar} page, which shares a saved version with other calendars. ` +
+          'Nothing was saved: split that version in programs.json by hand first',
+      )
+    }
+    before = { ...holder }
+    version = holder
+    delete holder.note
+    delete holder.requirements
+    Object.assign(holder, { name, text })
+  } else if (!match) {
+    before = versions
+      .filter((p) => p.requirements)
+      .map((p) => ({ p, size: diff(p.text, text).length }))
+      .sort((a, b) => a.size - b.size || byDate(b.p.calendars.at(-1), a.p.calendars.at(-1)))[0]?.p
+    version = { id: `${calendar}/${path}`, path, name, calendars: [calendar], text }
+    programs.push(version)
+  } else if (!holder) {
+    match.calendars = [...match.calendars, calendar].sort(byDate)
+  }
+
   const byKey = (a, b) => a.localeCompare(b, 'en', { numeric: true })
-  const newPrograms = [...programs.filter((p) => p.id !== id), program].sort((a, b) => byKey(a.id, b.id))
+  programs.sort((a, b) => byKey(a.path, b.path) || byDate(a.calendars[0], b.calendars[0]))
+  // Course details can change, so an older calendar only fills in what's missing.
+  const isNewest = !newest || byDate(calendar, newest) >= 0
   const newCatalog = Object.fromEntries(
-    Object.entries({ ...catalog, ...found }).sort(([a], [b]) => byKey(a, b)),
+    Object.entries(isNewest ? { ...catalog, ...found } : { ...found, ...catalog }).sort(
+      ([a], [b]) => byKey(a, b),
+    ),
   )
   await writeFile(CATALOG, JSON.stringify(newCatalog, null, 2) + '\n')
-  await writeFile(PROGRAMS, JSON.stringify(newPrograms, null, 2) + '\n')
+  await writeFile(PROGRAMS, JSON.stringify(programs, null, 2) + '\n')
 
-  console.log(`${old ? 'Updated' : 'Added'} ${name} from ${source}`)
-  console.log(`Courses listed: ${Object.keys(found).length}`)
+  console.log(`${name}, ${calendar}: ${Object.keys(found).length} courses listed`)
   const variable = Object.keys(found).filter((c) => found[c].units === null)
   if (variable.length) console.log(`Variable units, not counted automatically: ${variable.join(', ')}`)
-  if (!keep) {
-    if (old?.requirements !== undefined) console.log("SFU's text changed. Use `git diff` to see how.")
-    console.log('NEXT: write `requirements` for this program. `npm test` fails until you do.')
+
+  if (version.requirements) {
+    console.log(`ALREADY COVERED: same text as version ${version.id}. Nothing to translate.`)
+    return
   }
+  console.log(`NEXT: write \`requirements\` for version ${version.id}. \`npm test\` fails until you do.`)
+  if (!before) return
+  if (holder) console.log("SFU changed this page. Use `git diff` to see the old requirements.")
+  else console.log(`Closest translated version: ${before.id}`)
+  console.log('Changes from it (- removed, + added):')
+  printChanges(diff(before.text, text))
 }
 
 main().catch((error) => {

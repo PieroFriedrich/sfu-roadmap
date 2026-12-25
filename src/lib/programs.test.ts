@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { Catalog, Grades, Program, Rule } from '../types.ts'
-import { checkRule, coursesIn, requiredCourses } from './programs.ts'
+import {
+  checkRule,
+  compareCalendars,
+  coursesIn,
+  findVersion,
+  parseChoice,
+  requiredCourses,
+} from './programs.ts'
 
 const catalog: Catalog = {
   'CMPT 225': { title: '', units: 3 },
@@ -60,5 +67,36 @@ describe('requiredCourses', () => {
       ],
     } as unknown as Program
     expect([...requiredCourses(program)]).toEqual(['A 1', 'D 1'])
+  })
+})
+
+describe('versions', () => {
+  const version = (path: string, calendars: string[]) => ({ path, calendars }) as Program
+  const old = version('a/b', ['2025/fall', '2026/spring'])
+  const current = version('a/b', ['2026/fall', '2027/spring'])
+  const other = version('c/d', ['2027/spring'])
+  const find = (choice: string | null) => findVersion([old, current, other], parseChoice(choice))
+
+  it('finds the version each calendar uses', () => {
+    expect(find('2025/fall/a/b')).toBe(old)
+    expect(find('2026/fall/a/b')).toBe(current)
+    expect(find('2027/spring/a/b')).toBe(current)
+    expect(find('2027/spring/c/d')).toBe(other)
+  })
+
+  it('finds nothing for an unknown, damaged or missing choice', () => {
+    expect(find('2020/fall/a/b')).toBeUndefined()
+    expect(find('nonsense')).toBeUndefined()
+    expect(find(null)).toBeUndefined()
+  })
+
+  it('sorts terms within a year as spring, summer, fall', () => {
+    const calendars = ['2026/fall', '2027/spring', '2026/spring', '2026/summer']
+    expect(calendars.sort(compareCalendars)).toEqual([
+      '2026/spring',
+      '2026/summer',
+      '2026/fall',
+      '2027/spring',
+    ])
   })
 })

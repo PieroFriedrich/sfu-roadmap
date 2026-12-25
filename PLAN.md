@@ -163,6 +163,8 @@ Choose a major and see what you still need to graduate. Claude built the app par
 | `src/data/programs.json` | SFU's `text`, copied by the script, and `requirements`, written by Claude from that text |
 | `src/data/catalog.json` | Title and units of every course the programs mention, written by the script |
 
+**Calendars share versions.** SFU publishes a calendar every term, but often changes nothing. Each entry in `programs.json` is one version, listing every calendar with the same text. Fetching a calendar that matches needs no translation; for one that doesn't, the script lists what changed from the closest version.
+
 Each requirement has an `id`, a `title`, the lines of `text` it comes from, and one `rule`:
 
 | Rule | Meaning |
@@ -175,10 +177,16 @@ Each requirement has an `id`, a `title`, the lines of `text` it comes from, and 
 | `{ "manual": true }` | Unclear, or something the app can't check. You tick it off |
 
 **Your exercises**, each modelled on one you already wrote:
-1. **Rules:** change `paths` in `course-data.md` to `src/data/courses.json`, because it now also matches the program files. Then write `program-data.md` for `src/data/programs.json`.
-2. **Skill:** write `/add-program`, which takes a calendar and a path.
-3. **Agent:** write `program-checker`, which compares `requirements` with `text`.
-4. **Try it:** `/add-program 2027/spring software-systems/major/bachelor-of-science`. Its capstone, "EITHER ... OR two of", is the hard part.
+1. **Rules (done):** `course-data.md` now covers only `src/data/courses.json`, and `program-data.md` covers `src/data/programs.json`.
+2. **Skill:** write `/add-program`, which takes a calendar and a path. Its steps:
+   1. Run `program:fetch`. If it fails, stop and report the error.
+   2. If it says the calendar is already covered, say so and stop.
+   3. Otherwise write `requirements`, starting from the closest version if one is named.
+   4. Run `npm test`.
+   5. List required courses missing from `courses.json`, but do not add them.
+   6. Use the `program-checker` agent on that program and calendar. Report what it finds, and ask before fixing anything.
+3. **Agent:** write `program-checker`, which compares `requirements` with `text` for the program and calendar it is given.
+4. **Try it:** `/add-program 2027/spring software-systems/major/bachelor-of-science`. Its capstone, "EITHER ... OR two of", is the hard part. Then add `2026/fall`, which should need no translation.
 
 ## Step 8: Optional accounts (after the course list is filled in)
 Nobody has to sign up. Until this step, export a backup after each term.

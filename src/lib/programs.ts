@@ -70,3 +70,30 @@ export function requiredCourses(program: Program): Set<string> {
     }),
   )
 }
+
+const TERMS = ['spring', 'summer', 'fall']
+
+/** Sorts calendars such as "2027/spring" from oldest to newest. */
+export function compareCalendars(a: string, b: string): number {
+  const [yearA, termA] = a.split('/')
+  const [yearB, termB] = b.split('/')
+  return Number(yearA) - Number(yearB) || TERMS.indexOf(termA) - TERMS.indexOf(termB)
+}
+
+export type ProgramChoice = { calendar: string; path: string }
+
+/** Splits a saved choice such as "2027/spring/software-systems/major/bachelor-of-science". */
+export function parseChoice(choice: string | null): ProgramChoice | undefined {
+  const match = choice?.match(/^(\d{4}\/\w+)\/(.+)$/)
+  return match ? { calendar: match[1], path: match[2] } : undefined
+}
+
+/** The version of a program that a calendar uses. */
+export function findVersion(
+  programs: Program[],
+  choice: ProgramChoice | undefined,
+): Program | undefined {
+  return programs.find(
+    (p) => p.path === choice?.path && p.calendars.includes(choice.calendar),
+  )
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { coursesIn } from '../lib/programs.ts'
+import { compareCalendars, coursesIn } from '../lib/programs.ts'
 import type { Program } from '../types.ts'
 import catalog from './catalog.json'
 import data from './programs.json'
@@ -59,7 +59,23 @@ describe('programs.json', () => {
     expect(ids).toEqual([...new Set(ids)])
   })
 
-  describe.each(programs)('$name, $calendar', (program) => {
+  it('covers each calendar once per program', () => {
+    const covered = programs.flatMap((p) => p.calendars.map((c) => `${c}/${p.path}`))
+    expect(covered).toEqual([...new Set(covered)])
+  })
+
+  it('shares one version between calendars with the same text', () => {
+    const texts = programs.map((p) => JSON.stringify([p.path, p.text]))
+    expect(texts).toEqual([...new Set(texts)])
+  })
+
+  describe.each(programs)('$id', (program) => {
+    it('lists its calendars in order, including the one in its id', () => {
+      expect(program.calendars.every((c) => /^\d{4}\/(spring|summer|fall)$/.test(c))).toBe(true)
+      expect(program.calendars).toEqual(program.calendars.toSorted(compareCalendars))
+      expect(program.calendars.map((c) => `${c}/${program.path}`)).toContain(program.id)
+    })
+
     it('has requirements', () => {
       expect(program, 'requirements is missing: write it from text').toHaveProperty('requirements')
       expect(program.requirements.length).toBeGreaterThan(0)

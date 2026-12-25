@@ -4,8 +4,9 @@ import { courses } from './data/courses.ts'
 import { programs } from './data/programs.ts'
 import { GradeSelect } from './GradeSelect.tsx'
 import { isUnlocked, listRequirements, meetsGrade, planTerms } from './lib/prereqs.ts'
-import { requiredCourses } from './lib/programs.ts'
+import { findVersion, parseChoice, requiredCourses } from './lib/programs.ts'
 import { useProgress } from './lib/progress.ts'
+import { ProgramPicker } from './ProgramPicker.tsx'
 import { Requirements } from './Requirements.tsx'
 import type { Course, Grade } from './types.ts'
 
@@ -28,7 +29,8 @@ const unlisted = [...new Set(requirements.flatMap((r) => r.courses))]
 export default function App() {
   const [progress, setProgress] = useProgress()
   const { grades, excluded, included, maxPerTerm } = progress
-  const program = programs.find((p) => p.id === progress.program)
+  const choice = parseChoice(progress.program)
+  const program = findVersion(programs, choice)
   const required = program && requiredCourses(program)
   const otherMet = new Set(progress.otherMet)
 
@@ -79,27 +81,18 @@ export default function App() {
         <p>Enter the grades you have earned to see what you can take next.</p>
       </header>
 
-      <section>
-        <h2>Program</h2>
-        <label className="check">
-          Your program
-          <select
-            value={program?.id ?? ''}
-            onChange={(e) => setProgress((p) => ({ ...p, program: e.target.value || null }))}
-          >
-            <option value="">None chosen</option>
-            {programs.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}, {p.calendar}
-              </option>
-            ))}
-          </select>
-        </label>
-      </section>
+      <ProgramPicker
+        programs={programs}
+        choice={program && choice}
+        onChange={(chosen) =>
+          setProgress((p) => ({ ...p, program: chosen && `${chosen.calendar}/${chosen.path}` }))
+        }
+      />
 
-      {program && (
+      {program && choice && (
         <Requirements
           program={program}
+          calendar={choice.calendar}
           grades={grades}
           metByHand={progress.metByHand}
           onToggleMet={(key) => toggle('metByHand', key)}

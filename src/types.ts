@@ -63,12 +63,15 @@ export type Requirement = {
   rule: Rule
 }
 
+/** One version of a program, shared by every calendar in which SFU's text is the same. */
 export type Program = {
-  /** Calendar and path, such as "2027/spring/software-systems/major/bachelor-of-science". */
+  /** The first calendar fetched and the path. Saved progress refers to it, so don't change it. */
   id: string
+  /** The end of the page's address, such as "software-systems/major/bachelor-of-science". */
+  path: string
   name: string
-  calendar: string
-  source: string
+  /** Calendars this version covers, oldest first, such as "2027/spring". */
+  calendars: string[]
   /** SFU's wording, copied exactly by scripts/fetch-program.mjs. */
   text: string[]
   /** What this translation covers or leaves out. */

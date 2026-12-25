@@ -12,9 +12,9 @@ export type Progress = {
   excluded: string[]
   /** Courses added to the suggested order, though the chosen program doesn't require them. */
   included: string[]
-  /** ID of the chosen program. */
+  /** Calendar and path of the chosen program, such as "2027/spring/a/b". */
   program: string | null
-  /** Program requirements marked as met by hand, as "program id#requirement id". */
+  /** Program requirements marked as met by hand, as "version id#requirement id". */
   metByHand: string[]
   maxPerTerm: number
 }

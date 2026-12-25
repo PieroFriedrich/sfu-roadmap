@@ -23,8 +23,10 @@ function groupsOf(rule: Rule): [name: string, ids: string[]][] {
 /** Checklist of what a program needs to graduate. */
 export function Requirements(props: {
   program: Program
+  /** The calendar the user chose, out of those this version covers. */
+  calendar: string
   grades: Grades
-  /** Requirements ticked off by hand, as "program id#requirement id". */
+  /** Requirements ticked off by hand, as "version id#requirement id". */
   metByHand: string[]
   onToggleMet: (key: string) => void
   onGrade: (id: string, grade: Grade | undefined) => void
@@ -50,8 +52,12 @@ export function Requirements(props: {
       <p className="note">
         This is a planning aid. SFU decides whether you can graduate, so check with an advisor. From
         the{' '}
-        <a href={program.source} target="_blank" rel="noreferrer">
-          {program.calendar} calendar
+        <a
+          href={`https://www.sfu.ca/students/calendar/${props.calendar}/programs/${program.path}.html`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          SFU's calendar
         </a>
         .
       </p>
