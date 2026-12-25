@@ -567,7 +567,7 @@
       "## Elective Courses",
       "In addition to the courses listed above, students should consult an academic advisor to plan the remaining required elective courses."
     ],
-    "note": "Courses that need school permission (MATH 154, 155, 157 and 158, and CMPT 415, 416 and 498) are not counted automatically. If you have permission, tick the requirement off yourself.",
+    "note": "Some courses count only with the school's permission: MATH 154, 155, 157 and 158 for calculus, and CMPT 415, 416 and 498 for the 400-level units. The app leaves them out of those requirements. If you have permission, tick the requirement off yourself.",
     "requirements": [
       {
         "id": "communication",

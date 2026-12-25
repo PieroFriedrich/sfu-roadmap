@@ -30,6 +30,9 @@ export type Course = {
   source: string
 }
 
+/** Completed: passed. Available: its prerequisites are met. */
+export type Status = 'completed' | 'available' | 'locked'
+
 /** Grades earned so far, by course ID. */
 export type Grades = Partial<Record<string, Grade>>
 

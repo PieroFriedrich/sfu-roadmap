@@ -1,16 +1,20 @@
+import { lazy, Suspense, useState } from 'react'
 import './App.css'
 import { Backup } from './Backup.tsx'
+import { CourseCard } from './CourseCard.tsx'
 import { courses } from './data/courses.ts'
 import { programs } from './data/programs.ts'
 import { GradeSelect } from './GradeSelect.tsx'
+import { buildGraph, coursesToShow, unmetOthers } from './lib/graph.ts'
 import { isUnlocked, listRequirements, meetsGrade, planTerms } from './lib/prereqs.ts'
 import { findVersion, parseChoice, requiredCourses } from './lib/programs.ts'
 import { useProgress } from './lib/progress.ts'
 import { ProgramPicker } from './ProgramPicker.tsx'
 import { Requirements } from './Requirements.tsx'
-import type { Course, Grade } from './types.ts'
+import type { Course, Grade, Status } from './types.ts'
 
-type Status = 'completed' | 'available' | 'locked'
+// Loaded only when shown, because it brings the graph libraries with it.
+const CourseGraph = lazy(() => import('./CourseGraph.tsx'))
 
 const SECTIONS: { status: Status; title: string; empty: string }[] = [
   { status: 'available', title: 'Available', empty: 'Nothing is available yet.' },
@@ -74,6 +78,30 @@ export default function App() {
   )
   const plan = planTerms(planned, grades, otherMet, maxPerTerm)
 
+  const [view, setView] = useState<'graph' | 'list'>(() =>
+    window.matchMedia('(min-width: 700px)').matches ? 'graph' : 'list',
+  )
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const shown = coursesToShow(courses, {
+    program,
+    grades,
+    metByHand: progress.metByHand,
+    isPlanned,
+  })
+  const shownIds = shown.map((c) => c.id).join()
+  const selected = shown.find((c) => c.id === selectedId)
+
+  const cardFor = (course: Course) => (
+    <CourseCard
+      course={course}
+      status={statusOf(course)}
+      grade={grades[course.id]}
+      isPlanned={isPlanned(course.id)}
+      onGrade={setGrade}
+      onTogglePlanned={togglePlanned}
+    />
+  )
+
   return (
     <main>
       <header>
@@ -120,41 +148,55 @@ export default function App() {
         </section>
       )}
 
-      {SECTIONS.map(({ status, title, empty }) => {
-        const matching = courses.filter((c) => statusOf(c) === status)
-        return (
-          <section key={status}>
-            <h2>
-              {title} ({matching.length})
-            </h2>
-            {matching.length === 0 && <p>{empty}</p>}
-            <ul className="cards">
-              {matching.map((c) => (
-                <li key={c.id} className={`card ${status}`}>
-                  <h3>{c.id}</h3>
-                  <p className="title">
-                    {c.title} · {c.units} units
-                  </p>
-                  <p className="prereq">{c.prereqText || 'No prerequisites stated.'}</p>
-                  <div className="controls">
-                    <GradeSelect id={c.id} grade={grades[c.id]} onChange={setGrade} />
-                    {status !== 'completed' && (
-                      <label className="check">
-                        <input
-                          type="checkbox"
-                          checked={isPlanned(c.id)}
-                          onChange={() => togglePlanned(c.id)}
-                        />
-                        Plan to take
-                      </label>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )
-      })}
+      <section>
+        <h2>Courses</h2>
+        <div className="controls" role="group" aria-label="View">
+          <button type="button" aria-pressed={view === 'graph'} onClick={() => setView('graph')}>
+            Graph
+          </button>
+          <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}>
+            List
+          </button>
+        </div>
+        {view === 'graph' && (
+          <>
+            <p className="note">
+              A solid arrow means you need the course. A dashed arrow means it is one of several
+              options. Options outside this graph are hidden, so click a course to see everything SFU
+              accepts.
+            </p>
+            {selected && <div className="details">{cardFor(selected)}</div>}
+            <Suspense fallback={<p>Loading the graph…</p>}>
+              <CourseGraph
+                key={shownIds}
+                graph={buildGraph(shown)}
+                statusOf={statusOf}
+                needsMore={(c) => statusOf(c) === 'locked' && unmetOthers(c, otherMet).length > 0}
+                selected={selected?.id ?? null}
+                onSelect={setSelectedId}
+              />
+            </Suspense>
+          </>
+        )}
+      </section>
+
+      {view === 'list' &&
+        SECTIONS.map(({ status, title, empty }) => {
+          const matching = courses.filter((c) => statusOf(c) === status)
+          return (
+            <section key={status}>
+              <h2>
+                {title} ({matching.length})
+              </h2>
+              {matching.length === 0 && <p>{empty}</p>}
+              <ul className="cards">
+                {matching.map((c) => (
+                  <li key={c.id}>{cardFor(c)}</li>
+                ))}
+              </ul>
+            </section>
+          )
+        })}
 
       <section>
         <h2>Suggested order</h2>

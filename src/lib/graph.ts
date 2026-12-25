@@ -1,0 +1,82 @@
+import type { Course, Grades, Prereq, Program } from '../types.ts'
+import { listRequirements, meetsGrade } from './prereqs.ts'
+import { coursesIn, requirementKey } from './programs.ts'
+
+export type Arrow = {
+  from: string
+  to: string
+  /** False when this is one of several options. */
+  required: boolean
+}
+
+export type CourseGraph = { courses: Course[]; arrows: Arrow[] }
+
+type Choices = {
+  program: Program | undefined
+  grades: Grades
+  metByHand: string[]
+  isPlanned: (id: string) => boolean
+}
+
+/**
+ * The courses worth drawing: all of them without a program, or else the program's courses plus
+ * any you plan to take or have a grade in. Once enough options in a choice are picked, the rest
+ * are left out.
+ */
+export function coursesToShow(courses: Course[], choices: Choices): Course[] {
+  const { program, grades, metByHand, isPlanned } = choices
+  if (!program) return courses
+
+  const picked = (id: string) => meetsGrade(grades[id], null) || isPlanned(id)
+  const show = new Set<string>()
+  for (const { id, rule } of program.requirements) {
+    if (metByHand.includes(requirementKey(program, id))) continue
+    const options = coursesIn(rule)
+    const isSettled = 'count' in rule && options.filter(picked).length >= rule.count
+    for (const option of options) if (!isSettled || picked(option)) show.add(option)
+  }
+  return courses.filter((c) => show.has(c.id) || grades[c.id] !== undefined || isPlanned(c.id))
+}
+
+/**
+ * Drops options that need a course that isn't shown. Returns null when nothing is left. Groups
+ * with one option left become that option.
+ */
+function keepShown(prereq: Prereq, shown: ReadonlySet<string>): Prereq | null {
+  if ('course' in prereq) return shown.has(prereq.course) ? prereq : null
+  if ('other' in prereq) return prereq
+  if ('all' in prereq) {
+    const parts = prereq.all.map((p) => keepShown(p, shown))
+    return parts.every((p) => p !== null) ? { all: parts } : null
+  }
+  const options = prereq.any.map((p) => keepShown(p, shown)).filter((p) => p !== null)
+  return options.length > 1 ? { any: options } : (options[0] ?? null)
+}
+
+/** Courses in a requirement, and whether each has no alternative. */
+function arrowsFrom(prereq: Prereq, required: boolean): { from: string; required: boolean }[] {
+  if ('course' in prereq) return [{ from: prereq.course, required }]
+  if ('other' in prereq) return []
+  if ('all' in prereq) return prereq.all.flatMap((p) => arrowsFrom(p, required))
+  return prereq.any.flatMap((p) => arrowsFrom(p, false))
+}
+
+export function buildGraph(courses: Course[]): CourseGraph {
+  const shown = new Set(courses.map((c) => c.id))
+  const arrows = courses.flatMap(({ id, prereq }) => {
+    const kept = prereq && keepShown(prereq, shown)
+    if (!kept) return []
+    // A course can appear in several options. It gets one arrow, required if any of them is.
+    const found = new Map<string, boolean>()
+    for (const { from, required } of arrowsFrom(kept, true)) {
+      found.set(from, required || (found.get(from) ?? false))
+    }
+    return [...found].map(([from, required]) => ({ from, to: id, required }))
+  })
+  return { courses, arrows }
+}
+
+/** Non-course requirements you haven't ticked off, such as "One W course". */
+export function unmetOthers(course: Course, otherMet: ReadonlySet<string>): string[] {
+  return listRequirements(course.prereq).others.filter((o) => !otherMet.has(o))
+}

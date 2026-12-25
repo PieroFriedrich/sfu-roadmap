@@ -3,7 +3,7 @@
 ## Context
 You applied to SFU for Computing Science and want an app that puts your courses in a valid order. The real goal is learning Claude Code's rules, skills and agents. **Claude writes the app code. You write `CLAUDE.md`, the rule, the skill and the agent, and Claude reviews them.**
 
-**Progress:** Steps 1 to 5 and 7 are done. In Step 6, only `/code-review` is left.
+**Progress:** Steps 1 to 7 are done, and so is the graph in Step 9. Next is the hook, your exercise in Step 9, then Step 8, accounts.
 
 ## The three concepts
 
@@ -32,7 +32,7 @@ Always start Claude **in this folder**, so it finds this project's `.claude/`.
 - `scripts/fetch-course.mjs`: copies a course's facts from SFU with `npm run course:fetch -- CMPT 225`
 - `src/data/courses.json`: CMPT 120, CMPT 125, CMPT 225 and MACM 101
 - `src/lib/prereqs.ts`: `meetsGrade`, `isUnlocked` and `planTerms`, with tests
-- `src/App.tsx`: courses shown as completed, available or locked, with a suggested order. The graph comes in Step 9.
+- `src/App.tsx`: courses shown as completed, available or locked, with a suggested order. The graph was added in Step 9.
 - `src/Backup.tsx`: exports your progress to a file and imports it again. Progress is otherwise saved only in your browser.
 
 **Who does what with course data:** the script copies SFU's text exactly, Claude translates it into `prereq`, and your agent checks the translation.
@@ -205,11 +205,34 @@ Nobody has to sign up. Until this step, export a backup after each term.
 - Before starting, check Neon's and the web host's current free-plan limits.
 - **Your exercise:** write a second rule covering how Claude may touch the database, such as asking before any change to real data.
 
-## Step 9: Roadmap graph (after the course data is in)
-A NeetCode-style roadmap: courses are boxes, arrows run from prerequisite to course, and color shows completed, available or locked. Clicking a course opens its details.
-- Use React Flow (`@xyflow/react`) for the graph and `@dagrejs/dagre` for automatic layout.
-- Build the arrows from `prereq`; never store them separately.
-- Draw `any` groups differently, such as dashed arrows labelled "one of", so options don't look like requirements.
+## Step 9: Roadmap graph
+A NeetCode-style roadmap: courses are boxes, arrows run from prerequisite to course, and color shows completed, available or locked. Claude builds it.
+
+**What it shows**
+- With a program chosen: its courses that are in `courses.json`, plus any others you plan to take or have a grade in. Without one: every course.
+- Once you pick or complete one option in a group, such as MATH 151, the other option disappears unless you also have a grade in it or plan to take it.
+- Options outside the graph, such as ENSC 251 for CMPT 225, are not drawn. The course's details always show SFU's full text.
+
+**Arrows**
+- Built from `prereq` each time, never stored.
+- Solid means required. Dashed means "one of", and turns solid when only one option is left in the graph.
+- Requirements that aren't courses, such as "One W course", appear as a small mark on the box and in its details.
+
+**Using it**
+- Click a course to highlight what it needs and what it unlocks, and to open its details: SFU's text, grade, and "Plan to take".
+- Switch between Graph and List. The list stays, because it works better on phones and with screen readers.
+- Status is also shown in words, not only by color.
+
+**Files**
+- `src/lib/graph.ts`: turns courses into boxes and arrows. Pure logic, with tests. Reuses `isUnlocked` and `meetsGrade`.
+- `src/CourseGraph.tsx`: draws them with React Flow (`@xyflow/react`) and `@dagrejs/dagre` for layout. Loaded only when the graph is opened, so the list stays fast.
+- `src/CourseCard.tsx`: the course card, moved out of `App.tsx` so the list and the details panel share it.
+
+**Check**
+- `npm test`: CMPT 225 gets solid arrows from MACM 101 and CMPT 125 in Computing Science, and MATH 150 and 151 are dashed until one is chosen.
+- In the browser: both programs and "None chosen" are readable without overlapping boxes, grades recolor the graph, and it works at phone width.
+
+**Your exercise:** a new Claude Code feature, a **hook**. It's a command Claude Code runs by itself at a set moment. Yours will run `npm test` whenever Claude edits a file in `src/data/`, so the check no longer depends on Claude remembering it.
 
 ## Step 10: Extra course data (later)
 Keep it out of `courses.json`, because it changes often and is less certain than SFU's requirements. Each file is keyed by course ID or professor name:
