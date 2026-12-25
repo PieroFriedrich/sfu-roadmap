@@ -567,6 +567,7 @@
       "## Elective Courses",
       "In addition to the courses listed above, students should consult an academic advisor to plan the remaining required elective courses."
     ],
+    "note": "Courses that need school permission (MATH 154, 155, 157 and 158, and CMPT 415, 416 and 498) are not counted automatically. If you have permission, tick the requirement off yourself.",
     "requirements": [
       {
         "id": "communication",
