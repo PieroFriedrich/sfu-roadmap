@@ -8,12 +8,26 @@ export type Progress = {
   grades: Grades
   /** Non-course requirements ticked off, such as "One W course". */
   otherMet: string[]
-  /** Courses left out of the suggested order. */
+  /** Courses left out of the suggested order, though they would be in it by default. */
   excluded: string[]
+  /** Courses added to the suggested order, though the chosen program doesn't require them. */
+  included: string[]
+  /** ID of the chosen program. */
+  program: string | null
+  /** Program requirements marked as met by hand, as "program id#requirement id". */
+  metByHand: string[]
   maxPerTerm: number
 }
 
-const EMPTY: Progress = { grades: {}, otherMet: [], excluded: [], maxPerTerm: 4 }
+const EMPTY: Progress = {
+  grades: {},
+  otherMet: [],
+  excluded: [],
+  included: [],
+  program: null,
+  metByHand: [],
+  maxPerTerm: 4,
+}
 
 const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((v) => typeof v === 'string') : []
@@ -26,6 +40,9 @@ function clean(saved: Record<string, unknown>): Progress {
     grades: Object.fromEntries(grades) as Grades,
     otherMet: strings(saved.otherMet),
     excluded: strings(saved.excluded),
+    included: strings(saved.included),
+    program: typeof saved.program === 'string' ? saved.program : null,
+    metByHand: strings(saved.metByHand),
     maxPerTerm: Number.isInteger(max) && max >= 1 && max <= 6 ? max : EMPTY.maxPerTerm,
   }
 }

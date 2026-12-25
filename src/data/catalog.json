@@ -1,0 +1,346 @@
+{
+  "CMPT 105W": {
+    "title": "Social Issues and Communication Strategies in Computing Science",
+    "units": 3
+  },
+  "CMPT 120": {
+    "title": "Introduction to Computing Science and Programming I",
+    "units": 3
+  },
+  "CMPT 125": {
+    "title": "Introduction to Computing Science and Programming II",
+    "units": 3
+  },
+  "CMPT 201": {
+    "title": "Systems Programming",
+    "units": 4
+  },
+  "CMPT 210": {
+    "title": "Probability and Computing",
+    "units": 3
+  },
+  "CMPT 225": {
+    "title": "Data Structures and Programming",
+    "units": 3
+  },
+  "CMPT 276": {
+    "title": "Introduction to Software Engineering",
+    "units": 3
+  },
+  "CMPT 295": {
+    "title": "Introduction to Computer Systems",
+    "units": 4
+  },
+  "CMPT 303": {
+    "title": "Operating Systems",
+    "units": 3
+  },
+  "CMPT 305": {
+    "title": "Computer Simulation and Modelling",
+    "units": 3
+  },
+  "CMPT 307": {
+    "title": "Data Structures and Algorithms",
+    "units": 3
+  },
+  "CMPT 308": {
+    "title": "Computability and Complexity",
+    "units": 3
+  },
+  "CMPT 310": {
+    "title": "Introduction to Artificial Intelligence",
+    "units": 3
+  },
+  "CMPT 318": {
+    "title": "Special Topics in Computing Science",
+    "units": 3
+  },
+  "CMPT 340": {
+    "title": "Biomedical Computing",
+    "units": 3
+  },
+  "CMPT 353": {
+    "title": "Computational Data Science",
+    "units": 3
+  },
+  "CMPT 354": {
+    "title": "Database Systems I",
+    "units": 3
+  },
+  "CMPT 361": {
+    "title": "Introduction to Visual Computing",
+    "units": 3
+  },
+  "CMPT 362": {
+    "title": "Mobile Applications Programming and Design",
+    "units": 3
+  },
+  "CMPT 363": {
+    "title": "User Interface Design",
+    "units": 3
+  },
+  "CMPT 365": {
+    "title": "Multimedia Systems",
+    "units": 3
+  },
+  "CMPT 371": {
+    "title": "Data Communications and Networking",
+    "units": 3
+  },
+  "CMPT 372": {
+    "title": "Web II - Server-side Development",
+    "units": 3
+  },
+  "CMPT 373": {
+    "title": "Software Development Methods",
+    "units": 3
+  },
+  "CMPT 376W": {
+    "title": "Professional Responsibility and Technical Writing",
+    "units": 3
+  },
+  "CMPT 379": {
+    "title": "Principles of Compiler Design",
+    "units": 3
+  },
+  "CMPT 383": {
+    "title": "Comparative Programming Languages",
+    "units": 3
+  },
+  "CMPT 384": {
+    "title": "Symbolic Computing",
+    "units": 3
+  },
+  "CMPT 403": {
+    "title": "System Security and Privacy",
+    "units": 3
+  },
+  "CMPT 404": {
+    "title": "Cryptography and Cryptographic Protocols",
+    "units": 3
+  },
+  "CMPT 405": {
+    "title": "Design and Analysis of Computing Algorithms",
+    "units": 3
+  },
+  "CMPT 406": {
+    "title": "Computational Geometry",
+    "units": 3
+  },
+  "CMPT 407": {
+    "title": "Computational Complexity",
+    "units": 3
+  },
+  "CMPT 409": {
+    "title": "Special Topics in Theoretical Computing Science",
+    "units": 3
+  },
+  "CMPT 410": {
+    "title": "Machine Learning",
+    "units": 3
+  },
+  "CMPT 411": {
+    "title": "Knowledge Representation",
+    "units": 3
+  },
+  "CMPT 412": {
+    "title": "Computer Vision",
+    "units": 3
+  },
+  "CMPT 413": {
+    "title": "Computational Linguistics",
+    "units": 3
+  },
+  "CMPT 415": {
+    "title": "Special Research Projects",
+    "units": 3
+  },
+  "CMPT 416": {
+    "title": "Special Research Projects",
+    "units": 3
+  },
+  "CMPT 417": {
+    "title": "Intelligent Systems",
+    "units": 3
+  },
+  "CMPT 419": {
+    "title": "Special Topics in Artificial Intelligence",
+    "units": 3
+  },
+  "CMPT 420": {
+    "title": "Deep Learning",
+    "units": 3
+  },
+  "CMPT 431": {
+    "title": "Distributed Systems",
+    "units": 3
+  },
+  "CMPT 433": {
+    "title": "Embedded Systems",
+    "units": 3
+  },
+  "CMPT 441": {
+    "title": "Computational Biology",
+    "units": 3
+  },
+  "CMPT 450": {
+    "title": "Computer Architecture",
+    "units": 3
+  },
+  "CMPT 454": {
+    "title": "Database Systems II",
+    "units": 3
+  },
+  "CMPT 456": {
+    "title": "Information Retrieval and Web Search",
+    "units": 3
+  },
+  "CMPT 459": {
+    "title": "Special Topics in Database Systems",
+    "units": 3
+  },
+  "CMPT 461": {
+    "title": "Computational Photography and Image Manipulation",
+    "units": 3
+  },
+  "CMPT 464": {
+    "title": "Geometric Modelling in Computer Graphics",
+    "units": 3
+  },
+  "CMPT 466": {
+    "title": "Animation",
+    "units": 3
+  },
+  "CMPT 467": {
+    "title": "Visualization",
+    "units": 3
+  },
+  "CMPT 469": {
+    "title": "Special Topics in Computer Graphics",
+    "units": 3
+  },
+  "CMPT 471": {
+    "title": "Networking II",
+    "units": 3
+  },
+  "CMPT 473": {
+    "title": "Software Testing, Reliability and Security",
+    "units": 3
+  },
+  "CMPT 474": {
+    "title": "Web Systems Architecture",
+    "units": 3
+  },
+  "CMPT 475": {
+    "title": "Requirements Engineering",
+    "units": 3
+  },
+  "CMPT 476": {
+    "title": "Introduction to Quantum Algorithms",
+    "units": 3
+  },
+  "CMPT 477": {
+    "title": "Introduction to Formal Verification",
+    "units": 3
+  },
+  "CMPT 479": {
+    "title": "Special Topics in Computing Systems",
+    "units": 3
+  },
+  "CMPT 489": {
+    "title": "Special Topics in Programming Languages",
+    "units": 3
+  },
+  "CMPT 496": {
+    "title": "Directed Studies",
+    "units": 3
+  },
+  "CMPT 497": {
+    "title": "Dual Degree Program Capstone Project",
+    "units": 6
+  },
+  "CMPT 498": {
+    "title": "Honours Research Project",
+    "units": 6
+  },
+  "CMPT 499": {
+    "title": "Special Topics in Computer Hardware",
+    "units": 3
+  },
+  "MACM 101": {
+    "title": "Discrete Mathematics I",
+    "units": 3
+  },
+  "MACM 300": {
+    "title": "Introduction to Formal Languages and Automata with Applications",
+    "units": 3
+  },
+  "MACM 316": {
+    "title": "Numerical Analysis I",
+    "units": 3
+  },
+  "MACM 401": {
+    "title": "Introduction to Computer Algebra",
+    "units": 3
+  },
+  "MACM 442": {
+    "title": "Cryptography",
+    "units": 3
+  },
+  "MACM 476": {
+    "title": "Introduction to Quantum Algorithms",
+    "units": 3
+  },
+  "MATH 150": {
+    "title": "Calculus I with Review",
+    "units": 4
+  },
+  "MATH 151": {
+    "title": "Calculus I",
+    "units": 3
+  },
+  "MATH 152": {
+    "title": "Calculus II",
+    "units": 3
+  },
+  "MATH 154": {
+    "title": "Mathematics for the Life Sciences I",
+    "units": 3
+  },
+  "MATH 155": {
+    "title": "Mathematics for the Life Sciences II",
+    "units": 3
+  },
+  "MATH 157": {
+    "title": "Calculus I for the Social Sciences",
+    "units": 3
+  },
+  "MATH 158": {
+    "title": "Calculus II for the Social Sciences",
+    "units": 3
+  },
+  "MATH 232": {
+    "title": "Applied Linear Algebra",
+    "units": 3
+  },
+  "MATH 240": {
+    "title": "Algebra I: Linear Algebra",
+    "units": 3
+  },
+  "MATH 308": {
+    "title": "Linear Optimization",
+    "units": 3
+  },
+  "MATH 340": {
+    "title": "Algebra II: Rings and Fields",
+    "units": 3
+  },
+  "MATH 343": {
+    "title": "Applied Discrete Mathematics",
+    "units": 3
+  },
+  "STAT 271": {
+    "title": "Probability and Statistics for Computing Science",
+    "units": 3
+  }
+}

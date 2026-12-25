@@ -82,3 +82,66 @@ ol {
   gap: 12px 24px;
   margin-top: 12px;
 }
+
+.requirements {
+  border-top: 1px solid var(--border);
+}
+
+.requirements > li {
+  border-bottom: 1px solid var(--border);
+}
+
+.requirements summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 10px 0;
+  cursor: pointer;
+}
+
+.requirements summary::before {
+  content: '▸';
+}
+
+.requirements details[open] > summary::before {
+  content: '▾';
+}
+
+.requirements details[open] {
+  padding-bottom: 16px;
+}
+
+.requirements h3 {
+  font-size: 16px;
+  margin: 8px 0;
+}
+
+.name {
+  flex: 1;
+  min-width: 200px;
+  color: var(--text-h);
+}
+
+.met {
+  color: var(--completed);
+}
+
+blockquote {
+  margin: 0;
+  padding-left: 12px;
+  border-left: 3px solid var(--border);
+  font-size: 14px;
+}
+
+.option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 4px 0;
+}
+
+select {
+  max-width: 100%;
+}

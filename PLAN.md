@@ -32,7 +32,7 @@ Always start Claude **in this folder**, so it finds this project's `.claude/`.
 - `scripts/fetch-course.mjs`: copies a course's facts from SFU with `npm run course:fetch -- CMPT 225`
 - `src/data/courses.json`: CMPT 120, CMPT 125, CMPT 225 and MACM 101
 - `src/lib/prereqs.ts`: `meetsGrade`, `isUnlocked` and `planTerms`, with tests
-- `src/App.tsx`: courses shown as completed, available or locked, with a suggested order. The graph comes in Step 8.
+- `src/App.tsx`: courses shown as completed, available or locked, with a suggested order. The graph comes in Step 9.
 - `src/Backup.tsx`: exports your progress to a file and imports it again. Progress is otherwise saved only in your browser.
 
 **Who does what with course data:** the script copies SFU's text exactly, Claude translates it into `prereq`, and your agent checks the translation.
@@ -146,14 +146,41 @@ From the [Computing Science Major, Spring 2027 calendar](https://www.sfu.ca/stud
 - [ ] MATH 232: Applied Linear Algebra
 - [ ] MATH 240: Algebra I: Linear Algebra
 
-- Add both options in a group; in the app, untick "Plan to take" on the one you won't take.
+- Add both options in a group. In the app, choose your program, then tick "Plan to take" on the option you want.
 - SFU also accepts MATH 154 or 157 for first calculus and MATH 155 or 158 for second, but only with a B+ or better and the school's permission. They are left out here.
 - SFU requires a CGPA of at least 2.40 for 200-level and higher CMPT courses. The app doesn't check this.
 - Requirements can change between calendars. Confirm with an advisor which calendar applies to you.
 
 To check for changes at SFU later, run `course:fetch` on a course again: it tells you if the text changed.
 
-## Step 7: Optional accounts (after the course list is filled in)
+## Step 7: More than one program
+Choose a major and see what you still need to graduate. Claude built the app part with the Computing Science major; you build the Claude Code part and use it to add Software Systems.
+
+**How the data works:** `npm run program:fetch -- <calendar> <program path>` copies SFU's calendar page. The path is the end of the page's address, after `/programs/` and without `.html`.
+
+| File | Contents |
+|---|---|
+| `src/data/programs.json` | SFU's `text`, copied by the script, and `requirements`, written by Claude from that text |
+| `src/data/catalog.json` | Title and units of every course the programs mention, written by the script |
+
+Each requirement has an `id`, a `title`, the lines of `text` it comes from, and one `rule`:
+
+| Rule | Meaning |
+|---|---|
+| `{ "all": [...] }` | Every course |
+| `{ "count": 1, "of": [...] }` | At least that many of the courses |
+| `{ "units": 12, "minLevel": 400, "subjects": ["CMPT"], "exclude": [...] }` | That many units. Every filter is optional, and `of` limits it to listed courses |
+| `{ "areas": 4, "of": { "Area name": [...] }, "mustInclude": [...] }` | Courses from that many different areas |
+| `{ "either": [rule, rule] }` | Any one of these rules |
+| `{ "manual": true }` | Unclear, or something the app can't check. You tick it off |
+
+**Your exercises**, each modelled on one you already wrote:
+1. **Rules:** change `paths` in `course-data.md` to `src/data/courses.json`, because it now also matches the program files. Then write `program-data.md` for `src/data/programs.json`.
+2. **Skill:** write `/add-program`, which takes a calendar and a path.
+3. **Agent:** write `program-checker`, which compares `requirements` with `text`.
+4. **Try it:** `/add-program 2027/spring software-systems/major/bachelor-of-science`. Its capstone, "EITHER ... OR two of", is the hard part.
+
+## Step 8: Optional accounts (after the course list is filled in)
 Nobody has to sign up. Until this step, export a backup after each term.
 
 | | Without an account | With an account |
@@ -170,13 +197,13 @@ Nobody has to sign up. Until this step, export a backup after each term.
 - Before starting, check Neon's and the web host's current free-plan limits.
 - **Your exercise:** write a second rule covering how Claude may touch the database, such as asking before any change to real data.
 
-## Step 8: Roadmap graph (after the course data is in)
+## Step 9: Roadmap graph (after the course data is in)
 A NeetCode-style roadmap: courses are boxes, arrows run from prerequisite to course, and color shows completed, available or locked. Clicking a course opens its details.
 - Use React Flow (`@xyflow/react`) for the graph and `@dagrejs/dagre` for automatic layout.
 - Build the arrows from `prereq`; never store them separately.
 - Draw `any` groups differently, such as dashed arrows labelled "one of", so options don't look like requirements.
 
-## Step 9: Extra course data (later)
+## Step 10: Extra course data (later)
 Keep it out of `courses.json`, because it changes often and is less certain than SFU's requirements. Each file is keyed by course ID or professor name:
 
 | File | Contents | Source |
@@ -187,7 +214,7 @@ Keep it out of `courses.json`, because it changes often and is less certain than
 - Record `source` and `fetchedAt` on every entry.
 - Past terms suggest when a course runs; they don't guarantee it.
 - Before collecting ratings, check each platform's terms and whether it has an API. If automated collection isn't allowed, enter the few you need by hand.
-- When you add these files, narrow the Step 3 rule to `src/data/courses.json` and write a second rule for them.
+- Write a separate rule for these files, as you did for programs in Step 7.
 - **Your exercise:** write a `/refresh-offerings` skill without a template.
 
 ## Commands to know

@@ -32,3 +32,50 @@ export type Course = {
 
 /** Grades earned so far, by course ID. */
 export type Grades = Partial<Record<string, Grade>>
+
+/** What a program asks for. Courses are IDs; level is the first digit of the course number × 100. */
+export type Rule =
+  /** Every course. */
+  | { all: string[] }
+  /** At least this many of the courses. */
+  | { count: number; of: string[] }
+  /** At least this many units, from courses that pass every filter given. */
+  | {
+      units: number
+      minLevel?: number
+      subjects?: string[]
+      of?: string[]
+      exclude?: string[]
+    }
+  /** Courses from at least this many different areas. */
+  | { areas: number; of: Record<string, string[]>; mustInclude?: string[] }
+  /** Any one of these rules. */
+  | { either: Rule[] }
+  /** Something the app can't check, which the user ticks off. */
+  | { manual: true }
+
+export type Requirement = {
+  /** Unique within its program. Saved progress refers to it, so don't change it. */
+  id: string
+  title: string
+  /** The lines of the program's `text` this comes from, copied exactly. */
+  text: string[]
+  rule: Rule
+}
+
+export type Program = {
+  /** Calendar and path, such as "2027/spring/software-systems/major/bachelor-of-science". */
+  id: string
+  name: string
+  calendar: string
+  source: string
+  /** SFU's wording, copied exactly by scripts/fetch-program.mjs. */
+  text: string[]
+  /** What this translation covers or leaves out. */
+  note?: string
+  /** `text` as data. */
+  requirements: Requirement[]
+}
+
+/** Title and units by course ID. Units are null when they vary. */
+export type Catalog = Partial<Record<string, { title: string; units: number | null }>>

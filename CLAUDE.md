@@ -3,7 +3,7 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Purpose
-A React + TypeScript (Vite) app that shows which SFU courses can be taken next and suggests a term-by-term order. It is also a project for learning Claude Code: the user writes `CLAUDE.md` and everything in `.claude/` (rules, skills, agents), and Claude reviews those files rather than writing them unless asked. Claude writes the app code. `PLAN.md` holds the steps and current progress.
+A React + TypeScript (Vite) app that shows which SFU courses can be taken next, suggests a term-by-term order, and tracks what a chosen program still requires. It is also a project for learning Claude Code: the user writes `CLAUDE.md` and everything in `.claude/` (rules, skills, agents), and Claude reviews those files rather than writing them unless asked. Claude writes the app code. `PLAN.md` holds the steps and current progress.
 
 ## Commands
 ```bash
@@ -14,12 +14,15 @@ npm test                                 # run all tests once
 npx vitest run src/lib/prereqs.test.ts   # one test file
 npx vitest run -t "planTerms"            # tests matching a name
 npm run course:fetch -- CMPT 225         # copy a course from SFU into courses.json
+npm run program:fetch -- 2027/spring software-systems/major/bachelor-of-science   # copy a program from SFU's calendar
 ```
 
 ## Architecture
 Course data flows one way: SFU API → `scripts/fetch-course.mjs` → `src/data/courses.json` → `src/lib/prereqs.ts` → `src/App.tsx`.
 
 - **Two authors for each course.** The script owns every field except `prereq`, which is written by hand from `prereqText`. The script deletes `prereq` when a course is new or SFU's text changed, and `npm test` fails until it is rewritten.
+- **Programs work the same way.** `scripts/fetch-program.mjs` owns `catalog.json` and every field of `programs.json` except `requirements` and `note`, which are written from `text`. `src/lib/programs.ts` evaluates them. Anything SFU words ambiguously, or the app can't check, gets a `manual` rule.
+- **`catalog.json` is wider than `courses.json`.** It has the title and units of every course a program mentions, so they count toward requirements. Only courses in `courses.json` have prerequisites and can be planned.
 - **`src/lib/prereqs.ts` is pure logic** with no React or storage. `Prereq` (in `src/types.ts`) is a recursive tree, and `isUnlocked` and `planTerms` share one evaluator, `isMet`.
-- **`courses.json` is cast, not type-checked** (`src/data/courses.ts`). `src/data/courses.test.ts` validates its real shape, so update that test whenever `Prereq` or `Course` changes.
-- **Progress is stored in localStorage** by `src/lib/progress.ts`: grades, ticked-off `other` requirements, and planning choices. Course status is always derived, never stored.
+- **JSON data is cast, not type-checked.** `src/data/courses.test.ts` and `programs.test.ts` validate its real shape, so update them whenever the matching types change.
+- **Progress is stored in localStorage** by `src/lib/progress.ts`: grades, the chosen program, requirements ticked off by hand, and planning choices. Course status is always derived, never stored.

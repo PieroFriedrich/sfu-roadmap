@@ -1,9 +1,12 @@
 import './App.css'
 import { Backup } from './Backup.tsx'
 import { courses } from './data/courses.ts'
+import { programs } from './data/programs.ts'
+import { GradeSelect } from './GradeSelect.tsx'
 import { isUnlocked, listRequirements, meetsGrade, planTerms } from './lib/prereqs.ts'
+import { requiredCourses } from './lib/programs.ts'
 import { useProgress } from './lib/progress.ts'
-import { GRADES } from './types.ts'
+import { Requirements } from './Requirements.tsx'
 import type { Course, Grade } from './types.ts'
 
 type Status = 'completed' | 'available' | 'locked'
@@ -22,28 +25,11 @@ const unlisted = [...new Set(requirements.flatMap((r) => r.courses))]
   .filter((id) => !listed.has(id))
   .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
 
-function GradeSelect(props: {
-  id: string
-  grade: Grade | undefined
-  onChange: (id: string, grade: Grade | undefined) => void
-}) {
-  return (
-    <select
-      aria-label={`Grade in ${props.id}`}
-      value={props.grade ?? ''}
-      onChange={(e) => props.onChange(props.id, (e.target.value || undefined) as Grade | undefined)}
-    >
-      <option value="">No grade</option>
-      {GRADES.map((g) => (
-        <option key={g}>{g}</option>
-      ))}
-    </select>
-  )
-}
-
 export default function App() {
   const [progress, setProgress] = useProgress()
-  const { grades, excluded, maxPerTerm } = progress
+  const { grades, excluded, included, maxPerTerm } = progress
+  const program = programs.find((p) => p.id === progress.program)
+  const required = program && requiredCourses(program)
   const otherMet = new Set(progress.otherMet)
 
   function statusOf(course: Course): Status {
@@ -55,14 +41,35 @@ export default function App() {
     setProgress((p) => ({ ...p, grades: { ...p.grades, [id]: grade } }))
   }
 
-  function toggle(list: 'otherMet' | 'excluded', item: string) {
+  function toggle(list: 'otherMet' | 'metByHand', item: string) {
     setProgress((p) => ({
       ...p,
       [list]: p[list].includes(item) ? p[list].filter((x) => x !== item) : [...p[list], item],
     }))
   }
 
-  const planned = courses.filter((c) => statusOf(c) !== 'completed' && !excluded.includes(c.id))
+  /** Without a program, every course is planned unless you leave it out. */
+  function isPlanned(id: string): boolean {
+    if (included.includes(id)) return true
+    return !excluded.includes(id) && (required?.has(id) ?? true)
+  }
+
+  function togglePlanned(id: string) {
+    const add = !isPlanned(id)
+    setProgress((p) => {
+      const others = (list: string[]) => list.filter((x) => x !== id)
+      return {
+        ...p,
+        included: add ? [...others(p.included), id] : others(p.included),
+        excluded: add ? others(p.excluded) : [...others(p.excluded), id],
+      }
+    })
+  }
+
+  const planned = courses.filter((c) => statusOf(c) !== 'completed' && isPlanned(c.id))
+  const notAdded = [...(required ?? [])].filter(
+    (id) => !listed.has(id) && !meetsGrade(grades[id], null),
+  )
   const plan = planTerms(planned, grades, otherMet, maxPerTerm)
 
   return (
@@ -72,9 +79,40 @@ export default function App() {
         <p>Enter the grades you have earned to see what you can take next.</p>
       </header>
 
+      <section>
+        <h2>Program</h2>
+        <label className="check">
+          Your program
+          <select
+            value={program?.id ?? ''}
+            onChange={(e) => setProgress((p) => ({ ...p, program: e.target.value || null }))}
+          >
+            <option value="">None chosen</option>
+            {programs.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}, {p.calendar}
+              </option>
+            ))}
+          </select>
+        </label>
+      </section>
+
+      {program && (
+        <Requirements
+          program={program}
+          grades={grades}
+          metByHand={progress.metByHand}
+          onToggleMet={(key) => toggle('metByHand', key)}
+          onGrade={setGrade}
+          canPlan={(id) => listed.has(id)}
+          isPlanned={isPlanned}
+          onTogglePlanned={togglePlanned}
+        />
+      )}
+
       {others.length > 0 && (
         <section>
-          <h2>Other requirements</h2>
+          <h2>Other prerequisites</h2>
           <p>Tick the ones you have met.</p>
           {others.map((o) => (
             <label key={o} className="check">
@@ -111,8 +149,8 @@ export default function App() {
                       <label className="check">
                         <input
                           type="checkbox"
-                          checked={!excluded.includes(c.id)}
-                          onChange={() => toggle('excluded', c.id)}
+                          checked={isPlanned(c.id)}
+                          onChange={() => togglePlanned(c.id)}
                         />
                         Plan to take
                       </label>
@@ -150,6 +188,12 @@ export default function App() {
           <p className="warning">
             Can't place {plan.unplaced.join(', ')}. Each needs a requirement you haven't met or
             planned, or a higher grade in a completed course.
+          </p>
+        )}
+        {notAdded.length > 0 && (
+          <p className="warning">
+            Required but not in this order, because their prerequisites haven't been added yet:{' '}
+            {notAdded.join(', ')}.
           </p>
         )}
         <p className="note">
