@@ -57,16 +57,31 @@ describe('coursesIn', () => {
 })
 
 describe('requiredCourses', () => {
+  const program = {
+    id: '2027/spring/a/b',
+    requirements: [
+      { id: 'core', rule: { all: ['A 1'] } },
+      { id: 'choice', rule: { count: 1, of: ['B 1', 'C 1'] } },
+      { id: 'single', rule: { count: 1, of: ['D 1'] } },
+      { id: 'overlap', rule: { all: ['A 1', 'E 1'] } },
+    ],
+  } as unknown as Program
+  const required = (...metByHand: string[]) => [...requiredCourses(program, metByHand)]
+
   it('leaves out courses that are only one of several choices', () => {
-    const requirement = { id: '', title: '', text: [] }
-    const program = {
-      requirements: [
-        { ...requirement, rule: { all: ['A 1'] } },
-        { ...requirement, rule: { count: 1, of: ['B 1', 'C 1'] } },
-        { ...requirement, rule: { count: 1, of: ['D 1'] } },
-      ],
-    } as unknown as Program
-    expect([...requiredCourses(program)]).toEqual(['A 1', 'D 1'])
+    expect(required()).toEqual(['A 1', 'D 1', 'E 1'])
+  })
+
+  it('leaves out courses whose requirement is marked as met', () => {
+    expect(required('2027/spring/a/b#single')).toEqual(['A 1', 'E 1'])
+  })
+
+  it('keeps a course that another requirement still needs', () => {
+    expect(required('2027/spring/a/b#overlap')).toEqual(['A 1', 'D 1'])
+  })
+
+  it("ignores another program's marks", () => {
+    expect(required('2027/spring/c/d#single')).toEqual(['A 1', 'D 1', 'E 1'])
   })
 })
 

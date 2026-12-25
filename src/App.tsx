@@ -31,7 +31,7 @@ export default function App() {
   const { grades, excluded, included, maxPerTerm } = progress
   const choice = parseChoice(progress.program)
   const program = findVersion(programs, choice)
-  const required = program && requiredCourses(program)
+  const required = program && requiredCourses(program, progress.metByHand)
   const otherMet = new Set(progress.otherMet)
 
   function statusOf(course: Course): Status {

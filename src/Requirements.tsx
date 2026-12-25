@@ -1,6 +1,6 @@
 import { catalog } from './data/programs.ts'
 import { GradeSelect } from './GradeSelect.tsx'
-import { checkRule, coursesIn } from './lib/programs.ts'
+import { checkRule, coursesIn, requirementKey } from './lib/programs.ts'
 import type { RuleStatus } from './lib/programs.ts'
 import type { Grade, Grades, Program, Rule } from './types.ts'
 
@@ -37,7 +37,7 @@ export function Requirements(props: {
 }) {
   const { program, grades } = props
   const items = program.requirements.map((requirement) => {
-    const key = `${program.id}#${requirement.id}`
+    const key = requirementKey(program, requirement.id)
     const status = checkRule(requirement.rule, grades, catalog)
     const byHand = props.metByHand.includes(key)
     return { requirement, key, status, byHand, met: status.met || byHand }

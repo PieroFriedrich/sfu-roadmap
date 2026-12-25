@@ -61,10 +61,19 @@ export function coursesIn(rule: Rule): string[] {
   return rule.of ?? []
 }
 
-/** Courses with no alternative, so everyone in the program takes them. */
-export function requiredCourses(program: Program): Set<string> {
+/** How a requirement marked as met by hand is saved. */
+export function requirementKey(program: Program, requirementId: string): string {
+  return `${program.id}#${requirementId}`
+}
+
+/**
+ * Courses with no alternative, so everyone in the program takes them. Skips requirements marked
+ * as met by hand, but a course stays if another requirement also needs it.
+ */
+export function requiredCourses(program: Program, metByHand: string[]): Set<string> {
   return new Set(
-    program.requirements.flatMap(({ rule }) => {
+    program.requirements.flatMap(({ id, rule }) => {
+      if (metByHand.includes(requirementKey(program, id))) return []
       if ('all' in rule) return rule.all
       return 'count' in rule && rule.count === rule.of.length ? rule.of : []
     }),
