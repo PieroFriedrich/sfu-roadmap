@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fromBackup, toBackup } from './progress.ts'
+import { createStore, fromBackup, toBackup } from './progress.ts'
 import type { Progress } from './progress.ts'
 
 const progress: Progress = {
@@ -43,5 +43,68 @@ describe('backup', () => {
   it('drops invalid grades', () => {
     const text = toBackup(progress).replace('"B+"', '"Z"')
     expect(fromBackup(text).grades).toEqual({})
+  })
+})
+
+describe('store', () => {
+  const KEY = 'sfu-roadmap-progress'
+  function fakeStorage(saved: Record<string, string> = {}) {
+    const items = new Map(Object.entries(saved))
+    let writes = 0
+    return {
+      getItem: (key: string) => items.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        writes++
+        items.set(key, value)
+      },
+      writes: () => writes,
+    }
+  }
+  const setGrade = (id: string) => (p: Progress) => ({
+    ...p,
+    grades: { ...p.grades, [id]: 'A' as const },
+  })
+
+  it('reloads what was saved', () => {
+    const storage = fakeStorage()
+    createStore(() => storage).update(progress)
+    expect(createStore(() => storage).get()).toEqual(progress)
+  })
+
+  it('keeps changes made in another tab', () => {
+    const storage = fakeStorage()
+    const a = createStore(() => storage)
+    const b = createStore(() => storage)
+    b.update(setGrade('CMPT 120'))
+    a.update(setGrade('MACM 101'))
+    expect(createStore(() => storage).get().grades).toEqual({ 'CMPT 120': 'A', 'MACM 101': 'A' })
+  })
+
+  it('shows changes from another tab without writing', () => {
+    const storage = fakeStorage()
+    const a = createStore(() => storage)
+    let notified = 0
+    a.subscribe(() => notified++)
+    createStore(() => storage).update(progress)
+    a.sync()
+    expect(a.get()).toEqual(progress)
+    expect(notified).toBe(1)
+    expect(storage.writes()).toBe(1)
+  })
+
+  it('keeps a copy of unreadable data', () => {
+    const storage = fakeStorage({ [KEY]: '{"grades":' })
+    createStore(() => storage).update(progress)
+    expect(storage.getItem(`${KEY}-unreadable`)).toBe('{"grades":')
+    expect(createStore(() => storage).get()).toEqual(progress)
+  })
+
+  it('still works when storage is blocked', () => {
+    const store = createStore(() => {
+      throw new Error('blocked')
+    })
+    store.update(setGrade('CMPT 120'))
+    store.update(setGrade('MACM 101'))
+    expect(store.get().grades).toEqual({ 'CMPT 120': 'A', 'MACM 101': 'A' })
   })
 })

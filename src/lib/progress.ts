@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 import { GRADES } from '../types.ts'
 import type { Grade, Grades } from '../types.ts'
 
 const KEY = 'sfu-roadmap-progress'
+const UNREADABLE_KEY = `${KEY}-unreadable`
 
 export type Progress = {
   grades: Grades
@@ -47,14 +48,6 @@ function clean(saved: Record<string, unknown>): Progress {
   }
 }
 
-function load(): Progress {
-  try {
-    return clean(JSON.parse(localStorage.getItem(KEY) ?? '{}'))
-  } catch {
-    return EMPTY
-  }
-}
-
 const BACKUP_APP = 'sfu-roadmap'
 const BACKUP_VERSION = 1
 
@@ -85,15 +78,77 @@ export function fromBackup(text: string): Progress {
   return clean(backup.progress)
 }
 
-/** Your progress, saved in this browser. */
-export function useProgress() {
-  const [progress, setProgress] = useState(load)
-  useEffect(() => {
+type Update = Progress | ((current: Progress) => Progress)
+
+/**
+ * Progress kept in storage that other tabs may also change. It is written only when you change
+ * something, and always on top of the newest saved version, so tabs don't undo each other.
+ */
+export function createStore(getStorage: () => Pick<Storage, 'getItem' | 'setItem'>) {
+  let progress = EMPTY
+  /** The saved text last read or written here. Anything else came from another tab. */
+  let lastSaved: string | null = null
+  const listeners = new Set<() => void>()
+
+  /** Takes in what another tab saved, if anything. */
+  function refresh() {
     try {
-      localStorage.setItem(KEY, JSON.stringify(progress))
+      const saved = getStorage().getItem(KEY)
+      if (saved === lastSaved) return
+      lastSaved = saved
+      try {
+        progress = saved === null ? EMPTY : clean(JSON.parse(saved))
+      } catch {
+        // Unreadable: keep a copy, since the next change replaces it.
+        getStorage().setItem(UNREADABLE_KEY, saved ?? '')
+      }
     } catch {
-      // Storage is blocked or full: the app still works, but forgets on reload.
+      // Storage is blocked: the app still works, but forgets on reload.
     }
-  }, [progress])
-  return [progress, setProgress] as const
+  }
+
+  function sync() {
+    refresh()
+    listeners.forEach((listener) => listener())
+  }
+
+  function update(next: Update) {
+    refresh()
+    progress = typeof next === 'function' ? next(progress) : next
+    try {
+      const text = JSON.stringify(progress)
+      getStorage().setItem(KEY, text)
+      lastSaved = text
+    } catch {
+      // Storage is blocked or full: the change lasts until reload.
+    }
+    listeners.forEach((listener) => listener())
+  }
+
+  function subscribe(listener: () => void) {
+    listeners.add(listener)
+    return () => {
+      listeners.delete(listener)
+    }
+  }
+
+  refresh()
+  return { get: () => progress, update, sync, subscribe }
+}
+
+const store = createStore(() => localStorage)
+
+function subscribe(listener: () => void) {
+  const unsubscribe = store.subscribe(listener)
+  // Browsers send this event only when another tab changes storage.
+  window.addEventListener('storage', store.sync)
+  return () => {
+    unsubscribe()
+    window.removeEventListener('storage', store.sync)
+  }
+}
+
+/** Your progress, saved in this browser and shared between tabs. */
+export function useProgress() {
+  return [useSyncExternalStore(subscribe, store.get), store.update] as const
 }
