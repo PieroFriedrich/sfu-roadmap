@@ -9,6 +9,12 @@ export type RuleStatus = {
   counting: 'courses' | 'units' | 'areas' | 'check'
 }
 
+/** The number in a course ID, so 105 for "CMPT 105W". */
+export const levelOf = (id: string) => parseInt(id.split(' ')[1])
+
+/** 100 and 200-level courses, which SFU calls lower division. */
+export const isLowerDivision = (id: string) => levelOf(id) < 300
+
 /** How far the grades earned so far go toward a rule. */
 export function checkRule(rule: Rule, grades: Grades, catalog: Catalog): RuleStatus {
   const passed = (id: string) => meetsGrade(grades[id], null)
@@ -23,10 +29,10 @@ export function checkRule(rule: Rule, grades: Grades, catalog: Catalog): RuleSta
   }
   if ('units' in rule) {
     const counts = (id: string) => {
-      const [subject, number] = id.split(' ')
+      const [subject] = id.split(' ')
       return (
         passed(id) &&
-        (rule.minLevel === undefined || parseInt(number) >= rule.minLevel) &&
+        (rule.minLevel === undefined || levelOf(id) >= rule.minLevel) &&
         (rule.subjects?.includes(subject) ?? true) &&
         (rule.of?.includes(id) ?? true) &&
         !rule.exclude?.includes(id)

@@ -3,7 +3,21 @@
 ## Context
 You applied to SFU for Computing Science and want an app that puts your courses in a valid order. The real goal is learning Claude Code's rules, skills and agents. **Claude writes the app code. You write `CLAUDE.md`, the rule, the skill and the agent, and Claude reviews them.**
 
-**Progress:** Steps 1 to 7 and Step 9, the graph and the hook, are done. In Step 8, accounts, stages 1 to 3 are built. Next is trying accounts on the live site, then stage 4.
+**Progress:** Steps 1 to 7 and Step 9 are done. In Step 8, accounts work on the live site. `courses.json` has 77 courses, covering both programs up to graduation.
+
+**What's left, in order:**
+1. **Launch safety:** the "Before sharing the link" list in Step 8.
+2. **Terms offered:** Step 10. The suggested order assumes every course runs every term.
+3. **Look and usability**, including the graph on phones, which is too wide to read once electives are added.
+4. **Sample button and README:** stage 4 in Step 8.
+5. **Limits the app doesn't check:**
+   - Unit counts in prerequisites, such as "15 upper division CMPT units" for CMPT 473 and 494. You tick these off yourself, so the suggested order can't place them on its own.
+   - The 2.40 CGPA for 200-level and higher CMPT courses.
+   - That CMPT 495 comes in the term right after CMPT 494.
+
+**To confirm with an advisor:** SFU's wording for CMPT 420 is unclear: "CMPT 310, CMPT 410 or CMPT 419 (Machine Learning), both with a minimum grade of C-". The app uses the stricter reading, CMPT 310 plus either 410 or 419. It also can't tell which topic of CMPT 419 you took.
+
+**Left out, because SFU has no outline for them in the last five years:** CMPT 406, 411, 456 and 499, and MACM 300. They still count toward requirements.
 
 ## The three concepts
 

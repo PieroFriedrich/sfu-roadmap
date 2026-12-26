@@ -57,7 +57,7 @@ export function Requirements(props: {
           target="_blank"
           rel="noreferrer"
         >
-          SFU's calendar
+          SFU calendar
         </a>
         .
       </p>
@@ -96,7 +96,7 @@ export function Requirements(props: {
                             Plan to take
                           </label>
                         ) : (
-                          <span className="note">Prerequisites not added yet</span>
+                          <span className="note">No recent SFU outline</span>
                         )}
                       </li>
                     ))}

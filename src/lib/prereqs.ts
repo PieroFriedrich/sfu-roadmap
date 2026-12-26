@@ -88,3 +88,41 @@ export function listRequirements(prereq: Prereq | null): { courses: string[]; ot
     others: parts.flatMap((p) => p.others),
   }
 }
+
+/**
+ * Says what a course still needs, such as "CMPT 371 and (MACM 201 or CMPT 210)", or null if
+ * nothing. `ready` holds courses already placed in the plan. Options outside `known` are left out
+ * when there are others, because they can't be planned here.
+ */
+export function describeMissing(
+  prereq: Prereq | null,
+  have: { grades: Grades; otherMet: ReadonlySet<string>; ready: ReadonlySet<string> },
+  known: ReadonlySet<string>,
+): string | null {
+  const { grades, otherMet, ready } = have
+  const courseMet = (r: CourseRequirement) =>
+    ready.has(r.course) || meetsGrade(grades[r.course], r.minGrade)
+
+  const canPlan = (p: Prereq): boolean => {
+    if ('course' in p) return known.has(p.course)
+    if ('other' in p) return true
+    return 'all' in p ? p.all.every(canPlan) : p.any.some(canPlan)
+  }
+
+  /** `inside` is the word joining the group this is part of, if any. */
+  function describe(p: Prereq, inside: 'and' | 'or' | null): string | null {
+    if (isMet(p, courseMet, otherMet)) return null
+    if ('other' in p) return `"${p.other}"`
+    if ('course' in p) {
+      const tooLow = grades[p.course] !== undefined
+      return tooLow ? `${p.minGrade ?? 'D'} or better in ${p.course}` : p.course
+    }
+    const word = 'all' in p ? 'and' : 'or'
+    let parts = 'all' in p ? p.all.filter((x) => !isMet(x, courseMet, otherMet)) : p.any
+    if (word === 'or' && parts.some(canPlan)) parts = parts.filter(canPlan)
+    if (parts.length === 1) return describe(parts[0], inside)
+    const text = parts.map((x) => describe(x, word)).join(` ${word} `)
+    return inside && inside !== word ? `(${text})` : text
+  }
+  return prereq && describe(prereq, null)
+}

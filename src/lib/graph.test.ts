@@ -22,9 +22,19 @@ const arrowsTo = (id: string, list: Course[]) =>
   )
 
 describe('coursesToShow', () => {
-  it('shows every course without a program', () => {
-    const choices = { program: undefined, grades: {}, metByHand: [], isPlanned: () => false }
-    expect(coursesToShow(courses, choices)).toEqual(courses)
+  it('shows lower-division and picked courses without a program', () => {
+    const isPlanned = (id: string) => id === 'CMPT 431'
+    const shown = coursesToShow(courses, {
+      program: undefined, grades: { 'CMPT 371': 'B' }, metByHand: [], isPlanned,
+    })
+    expect(idsOf(shown)).toEqual(expect.arrayContaining(['CMPT 120', 'CMPT 371', 'CMPT 431']))
+    expect(idsOf(shown)).not.toContain('CMPT 307')
+  })
+
+  it('shows electives only when picked', () => {
+    expect(idsOf(show())).not.toContain('CMPT 371')
+    expect(idsOf(show({ plan: ['CMPT 371'] }))).toContain('CMPT 371')
+    expect(idsOf(show({ plan: ['CMPT 371'] }))).not.toContain('CMPT 471')
   })
 
   it("leaves out courses the program doesn't use, unless planned or graded", () => {

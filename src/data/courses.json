@@ -208,6 +208,48 @@
     "source": "2027/spring/cmpt/225/d100"
   },
   {
+    "id": "CMPT 263",
+    "title": "Introduction to Human-Centered Computing",
+    "units": 3,
+    "prereqText": "CMPT 125 or CMPT 135, with a minimum grade of C-.",
+    "prereq": {
+      "any": [
+        {
+          "course": "CMPT 125",
+          "minGrade": "C-"
+        },
+        {
+          "course": "CMPT 135",
+          "minGrade": "C-"
+        }
+      ]
+    },
+    "source": "2026/fall/cmpt/263/d100"
+  },
+  {
+    "id": "CMPT 272",
+    "title": "Web I - Client-side Development",
+    "units": 3,
+    "prereqText": "CMPT 120 or CMPT 130 or CMPT 128, with a minimum grade of C-.",
+    "prereq": {
+      "any": [
+        {
+          "course": "CMPT 120",
+          "minGrade": "C-"
+        },
+        {
+          "course": "CMPT 130",
+          "minGrade": "C-"
+        },
+        {
+          "course": "CMPT 128",
+          "minGrade": "C-"
+        }
+      ]
+    },
+    "source": "2026/spring/cmpt/272/d100"
+  },
+  {
     "id": "CMPT 276",
     "title": "Introduction to Software Engineering",
     "units": 3,
@@ -312,6 +354,92 @@
     "source": "2027/spring/cmpt/295/d100"
   },
   {
+    "id": "CMPT 303",
+    "title": "Operating Systems",
+    "units": 3,
+    "prereqText": "CMPT 225, (CMPT 295 or ENSC 254), and (CMPT 201 or ENSC 351), all with a minimum grade of C-.",
+    "prereq": {
+      "all": [
+        {
+          "course": "CMPT 225",
+          "minGrade": "C-"
+        },
+        {
+          "any": [
+            {
+              "course": "CMPT 295",
+              "minGrade": "C-"
+            },
+            {
+              "course": "ENSC 254",
+              "minGrade": "C-"
+            }
+          ]
+        },
+        {
+          "any": [
+            {
+              "course": "CMPT 201",
+              "minGrade": "C-"
+            },
+            {
+              "course": "ENSC 351",
+              "minGrade": "C-"
+            }
+          ]
+        }
+      ]
+    },
+    "source": "2027/spring/cmpt/303/d100"
+  },
+  {
+    "id": "CMPT 305",
+    "title": "Computer Simulation and Modelling",
+    "units": 3,
+    "prereqText": "CMPT 225, (MACM 101 or (ENSC 251 and ENSC 252)) and (STAT 270 or STAT 271), all with a minimum grade of C-.",
+    "prereq": {
+      "all": [
+        {
+          "course": "CMPT 225",
+          "minGrade": "C-"
+        },
+        {
+          "any": [
+            {
+              "course": "MACM 101",
+              "minGrade": "C-"
+            },
+            {
+              "all": [
+                {
+                  "course": "ENSC 251",
+                  "minGrade": "C-"
+                },
+                {
+                  "course": "ENSC 252",
+                  "minGrade": "C-"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "any": [
+            {
+              "course": "STAT 270",
+              "minGrade": "C-"
+            },
+            {
+              "course": "STAT 271",
+              "minGrade": "C-"
+            }
+          ]
+        }
+      ]
+    },
+    "source": "2027/spring/cmpt/305/d100"
+  },
+  {
     "id": "CMPT 307",
     "title": "Data Structures and Algorithms",
     "units": 3,
@@ -371,6 +499,302 @@
     "source": "2027/spring/cmpt/307/d100"
   },
   {
+    "id": "CMPT 308",
+    "title": "Computability and Complexity",
+    "units": 3,
+    "prereqText": "(MACM 201 or CMPT 210) with a minimum grade of C-.",
+    "prereq": {
+      "any": [
+        {
+          "course": "MACM 201",
+          "minGrade": "C-"
+        },
+        {
+          "course": "CMPT 210",
+          "minGrade": "C-"
+        }
+      ]
+    },
+    "source": "2027/spring/cmpt/308/d100"
+  },
+  {
+    "id": "CMPT 310",
+    "title": "Introduction to Artificial Intelligence",
+    "units": 3,
+    "prereqText": "CMPT 225 and (STAT 271 or ENSC 280), all with a minimum grade of C-. Recommended: MATH 251.",
+    "prereq": {
+      "all": [
+        {
+          "course": "CMPT 225",
+          "minGrade": "C-"
+        },
+        {
+          "any": [
+            {
+              "course": "STAT 271",
+              "minGrade": "C-"
+            },
+            {
+              "course": "ENSC 280",
+              "minGrade": "C-"
+            }
+          ]
+        }
+      ]
+    },
+    "source": "2027/spring/cmpt/310/d100"
+  },
+  {
+    "id": "CMPT 340",
+    "title": "Biomedical Computing",
+    "units": 3,
+    "prereqText": "Completion of 60 units including one of CMPT 125, 126, 128, 135, with a minimum grade of C- or CMPT 102 with a grade of B or higher.",
+    "prereq": {
+      "all": [
+        {
+          "other": "60 units completed"
+        },
+        {
+          "any": [
+            {
+              "course": "CMPT 125",
+              "minGrade": "C-"
+            },
+            {
+              "course": "CMPT 126",
+              "minGrade": "C-"
+            },
+            {
+              "course": "CMPT 128",
+              "minGrade": "C-"
+            },
+            {
+              "course": "CMPT 135",
+              "minGrade": "C-"
+            },
+            {
+              "course": "CMPT 102",
+              "minGrade": "B"
+            }
+          ]
+        }
+      ]
+    },
+    "source": "2026/spring/cmpt/340/bls1"
+  },
+  {
+    "id": "CMPT 353",
+    "title": "Computational Data Science",
+    "units": 3,
+    "prereqText": "CMPT 225 and (BUS 232, STAT 201, STAT 203, STAT 205, STAT 270, STAT 271, ENSC 280, MSE 210, or SEE 241), with a minimum grade of C-.",
+    "prereq": {
+      "all": [
+        {
+          "course": "CMPT 225",
+          "minGrade": "C-"
+        },
+        {
+          "any": [
+            {
+              "course": "BUS 232",
+              "minGrade": "C-"
+            },
+            {
+              "course": "STAT 201",
+              "minGrade": "C-"
+            },
+            {
+              "course": "STAT 203",
+              "minGrade": "C-"
+            },
+            {
+              "course": "STAT 205",
+              "minGrade": "C-"
+            },
+            {
+              "course": "STAT 270",
+              "minGrade": "C-"
+            },
+            {
+              "course": "STAT 271",
+              "minGrade": "C-"
+            },
+            {
+              "course": "ENSC 280",
+              "minGrade": "C-"
+            },
+            {
+              "course": "MSE 210",
+              "minGrade": "C-"
+            },
+            {
+              "course": "SEE 241",
+              "minGrade": "C-"
+            }
+          ]
+        }
+      ]
+    },
+    "source": "2027/spring/cmpt/353/e100"
+  },
+  {
+    "id": "CMPT 354",
+    "title": "Database Systems I",
+    "units": 3,
+    "prereqText": "CMPT 225 and (MACM 101 or (ENSC 251 and ENSC 252)), all with a minimum grade of C-.",
+    "prereq": {
+      "all": [
+        {
+          "course": "CMPT 225",
+          "minGrade": "C-"
+        },
+        {
+          "any": [
+            {
+              "course": "MACM 101",
+              "minGrade": "C-"
+            },
+            {
+              "all": [
+                {
+                  "course": "ENSC 251",
+                  "minGrade": "C-"
+                },
+                {
+                  "course": "ENSC 252",
+                  "minGrade": "C-"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "source": "2027/spring/cmpt/354/d100"
+  },
+  {
+    "id": "CMPT 361",
+    "title": "Introduction to Visual Computing",
+    "units": 3,
+    "prereqText": "CMPT 225 and (STAT 271 or ENSC 280), both with a minimum grade of C-. Recommended: MATH 251.",
+    "prereq": {
+      "all": [
+        {
+          "course": "CMPT 225",
+          "minGrade": "C-"
+        },
+        {
+          "any": [
+            {
+              "course": "STAT 271",
+              "minGrade": "C-"
+            },
+            {
+              "course": "ENSC 280",
+              "minGrade": "C-"
+            }
+          ]
+        }
+      ]
+    },
+    "source": "2027/spring/cmpt/361/d100"
+  },
+  {
+    "id": "CMPT 362",
+    "title": "Mobile Applications Programming and Design",
+    "units": 3,
+    "prereqText": "CMPT 225 with a minimum grade of C-.",
+    "prereq": {
+      "course": "CMPT 225",
+      "minGrade": "C-"
+    },
+    "source": "2025/fall/cmpt/362/d100"
+  },
+  {
+    "id": "CMPT 363",
+    "title": "User Interface Design",
+    "units": 3,
+    "prereqText": "CMPT 225 and CMPT 263, both with a minimum grade of C-.",
+    "prereq": {
+      "all": [
+        {
+          "course": "CMPT 225",
+          "minGrade": "C-"
+        },
+        {
+          "course": "CMPT 263",
+          "minGrade": "C-"
+        }
+      ]
+    },
+    "source": "2027/spring/cmpt/363/d100"
+  },
+  {
+    "id": "CMPT 365",
+    "title": "Multimedia Systems",
+    "units": 3,
+    "prereqText": "CMPT 225 with a minimum grade of C-.",
+    "prereq": {
+      "course": "CMPT 225",
+      "minGrade": "C-"
+    },
+    "source": "2026/fall/cmpt/365/d100"
+  },
+  {
+    "id": "CMPT 371",
+    "title": "Data Communications and Networking",
+    "units": 3,
+    "prereqText": "CMPT 225 and (MATH 151 or MATH 150), with a minimum grade of C-. MATH 154 or MATH 157 with a grade of at least B+ may be substituted for MATH 151 (MATH 150).",
+    "prereq": {
+      "all": [
+        {
+          "course": "CMPT 225",
+          "minGrade": "C-"
+        },
+        {
+          "any": [
+            {
+              "course": "MATH 151",
+              "minGrade": "C-"
+            },
+            {
+              "course": "MATH 150",
+              "minGrade": "C-"
+            },
+            {
+              "course": "MATH 154",
+              "minGrade": "B+"
+            },
+            {
+              "course": "MATH 157",
+              "minGrade": "B+"
+            }
+          ]
+        }
+      ]
+    },
+    "source": "2027/spring/cmpt/371/e100"
+  },
+  {
+    "id": "CMPT 372",
+    "title": "Web II - Server-side Development",
+    "units": 3,
+    "prereqText": "CMPT 272 and CMPT 225, both with a minimum grade of C-.",
+    "prereq": {
+      "all": [
+        {
+          "course": "CMPT 272",
+          "minGrade": "C-"
+        },
+        {
+          "course": "CMPT 225",
+          "minGrade": "C-"
+        }
+      ]
+    },
+    "source": "2026/summer/cmpt/372/d100"
+  },
+  {
     "id": "CMPT 373",
     "title": "Software Development Methods",
     "units": 3,
@@ -417,6 +841,504 @@
     "source": "2027/spring/cmpt/376w/d200"
   },
   {
+    "id": "CMPT 379",
+    "title": "Principles of Compiler Design",
+    "units": 3,
+    "prereqText": "(MACM 201 or CMPT 210), (CMPT 295 or ENSC 254) and CMPT 225, all with a minimum grade of C-.",
+    "prereq": {
+      "all": [
+        {
+          "any": [
+            {
+              "course": "MACM 201",
+              "minGrade": "C-"
+            },
+            {
+              "course": "CMPT 210",
+              "minGrade": "C-"
+            }
+          ]
+        },
+        {
+          "any": [
+            {
+              "course": "CMPT 295",
+              "minGrade": "C-"
+            },
+            {
+              "course": "ENSC 254",
+              "minGrade": "C-"
+            }
+          ]
+        },
+        {
+          "course": "CMPT 225",
+          "minGrade": "C-"
+        }
+      ]
+    },
+    "source": "2027/spring/cmpt/379/d100"
+  },
+  {
+    "id": "CMPT 383",
+    "title": "Comparative Programming Languages",
+    "units": 3,
+    "prereqText": "CMPT 225 and (MACM 101 or (ENSC 251 and ENSC 252)), all with a minimum grade of C-.",
+    "prereq": {
+      "all": [
+        {
+          "course": "CMPT 225",
+          "minGrade": "C-"
+        },
+        {
+          "any": [
+            {
+              "course": "MACM 101",
+              "minGrade": "C-"
+            },
+            {
+              "all": [
+                {
+                  "course": "ENSC 251",
+                  "minGrade": "C-"
+                },
+                {
+                  "course": "ENSC 252",
+                  "minGrade": "C-"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "source": "2026/fall/cmpt/383/d100"
+  },
+  {
+    "id": "CMPT 384",
+    "title": "Symbolic Computing",
+    "units": 3,
+    "prereqText": "CMPT 225 and (MACM 101 or (ENSC 251 and ENSC 252)), all with a minimum grade of C-.",
+    "prereq": {
+      "all": [
+        {
+          "course": "CMPT 225",
+          "minGrade": "C-"
+        },
+        {
+          "any": [
+            {
+              "course": "MACM 101",
+              "minGrade": "C-"
+            },
+            {
+              "all": [
+                {
+                  "course": "ENSC 251",
+                  "minGrade": "C-"
+                },
+                {
+                  "course": "ENSC 252",
+                  "minGrade": "C-"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "source": "2025/spring/cmpt/384/d100"
+  },
+  {
+    "id": "CMPT 403",
+    "title": "System Security and Privacy",
+    "units": 3,
+    "prereqText": "CMPT 201 or CMPT 300 or ENSC 351, with a minimum grade of C-.",
+    "prereq": {
+      "any": [
+        {
+          "course": "CMPT 201",
+          "minGrade": "C-"
+        },
+        {
+          "course": "CMPT 300",
+          "minGrade": "C-"
+        },
+        {
+          "course": "ENSC 351",
+          "minGrade": "C-"
+        }
+      ]
+    },
+    "source": "2026/fall/cmpt/403/d100"
+  },
+  {
+    "id": "CMPT 404",
+    "title": "Cryptography and Cryptographic Protocols",
+    "units": 3,
+    "prereqText": "(MACM 201 or CMPT 210) with a minimum grade of C-. CMPT 307 and 308 are recommended.",
+    "prereq": {
+      "any": [
+        {
+          "course": "MACM 201",
+          "minGrade": "C-"
+        },
+        {
+          "course": "CMPT 210",
+          "minGrade": "C-"
+        }
+      ]
+    },
+    "source": "2026/spring/cmpt/404/d100"
+  },
+  {
+    "id": "CMPT 405",
+    "title": "Design and Analysis of Computing Algorithms",
+    "units": 3,
+    "prereqText": "CMPT 307 with a minimum grade of C-.",
+    "prereq": {
+      "course": "CMPT 307",
+      "minGrade": "C-"
+    },
+    "source": "2027/spring/cmpt/405/d100"
+  },
+  {
+    "id": "CMPT 407",
+    "title": "Computational Complexity",
+    "units": 3,
+    "prereqText": "CMPT 307 with a minimum grade of C-. CMPT 308 is recommended.",
+    "prereq": {
+      "course": "CMPT 307",
+      "minGrade": "C-"
+    },
+    "source": "2026/spring/cmpt/407/d100"
+  },
+  {
+    "id": "CMPT 409",
+    "title": "Special Topics in Theoretical Computing Science",
+    "units": 3,
+    "prereqText": "CMPT 307 with a minimum grade of C-.",
+    "prereq": {
+      "course": "CMPT 307",
+      "minGrade": "C-"
+    },
+    "source": "2027/spring/cmpt/409/d100"
+  },
+  {
+    "id": "CMPT 410",
+    "title": "Machine Learning",
+    "units": 3,
+    "prereqText": "CMPT 310 and MACM 316, both with a minimum grade of C-.",
+    "prereq": {
+      "all": [
+        {
+          "course": "CMPT 310",
+          "minGrade": "C-"
+        },
+        {
+          "course": "MACM 316",
+          "minGrade": "C-"
+        }
+      ]
+    },
+    "source": "2027/spring/cmpt/410/d100"
+  },
+  {
+    "id": "CMPT 412",
+    "title": "Computer Vision",
+    "units": 3,
+    "prereqText": "CMPT 361 and MATH 152, both with a minimum grade of C-.",
+    "prereq": {
+      "all": [
+        {
+          "course": "CMPT 361",
+          "minGrade": "C-"
+        },
+        {
+          "course": "MATH 152",
+          "minGrade": "C-"
+        }
+      ]
+    },
+    "source": "2027/spring/cmpt/412/e100"
+  },
+  {
+    "id": "CMPT 413",
+    "title": "Computational Linguistics",
+    "units": 3,
+    "prereqText": "Completion of nine units in Computing Science upper division courses or, in exceptional cases, permission of the instructor.",
+    "prereq": {
+      "other": "Nine upper division CMPT units, or permission of the instructor"
+    },
+    "source": "2026/fall/cmpt/413/d100"
+  },
+  {
+    "id": "CMPT 417",
+    "title": "Intelligent Systems",
+    "units": 3,
+    "prereqText": "CMPT 225 with a minimum grade of C-.",
+    "prereq": {
+      "course": "CMPT 225",
+      "minGrade": "C-"
+    },
+    "source": "2027/spring/cmpt/417/d100"
+  },
+  {
+    "id": "CMPT 419",
+    "title": "Special Topics in Artificial Intelligence",
+    "units": 3,
+    "prereqText": "",
+    "prereq": null,
+    "source": "2027/spring/cmpt/419/d100"
+  },
+  {
+    "id": "CMPT 420",
+    "title": "Deep Learning",
+    "units": 3,
+    "prereqText": "CMPT 310, CMPT 410 or CMPT 419 (Machine Learning), both with a minimum grade of C-.",
+    "prereq": {
+      "all": [
+        {
+          "course": "CMPT 310",
+          "minGrade": "C-"
+        },
+        {
+          "any": [
+            {
+              "course": "CMPT 410",
+              "minGrade": "C-"
+            },
+            {
+              "course": "CMPT 419",
+              "minGrade": "C-"
+            }
+          ]
+        }
+      ]
+    },
+    "source": "2027/spring/cmpt/420/d100"
+  },
+  {
+    "id": "CMPT 431",
+    "title": "Distributed Systems",
+    "units": 3,
+    "prereqText": "(CMPT 201 or CMPT 300 or ENSC 351) and CMPT 371, both with a minimum grade of C-.",
+    "prereq": {
+      "all": [
+        {
+          "any": [
+            {
+              "course": "CMPT 201",
+              "minGrade": "C-"
+            },
+            {
+              "course": "CMPT 300",
+              "minGrade": "C-"
+            },
+            {
+              "course": "ENSC 351",
+              "minGrade": "C-"
+            }
+          ]
+        },
+        {
+          "course": "CMPT 371",
+          "minGrade": "C-"
+        }
+      ]
+    },
+    "source": "2027/spring/cmpt/431/d100"
+  },
+  {
+    "id": "CMPT 433",
+    "title": "Embedded Systems",
+    "units": 3,
+    "prereqText": "(CMPT 201 or CMPT 300 or ENSC 351) and CMPT 295, both with a minimum grade of C-.",
+    "prereq": {
+      "all": [
+        {
+          "any": [
+            {
+              "course": "CMPT 201",
+              "minGrade": "C-"
+            },
+            {
+              "course": "CMPT 300",
+              "minGrade": "C-"
+            },
+            {
+              "course": "ENSC 351",
+              "minGrade": "C-"
+            }
+          ]
+        },
+        {
+          "course": "CMPT 295",
+          "minGrade": "C-"
+        }
+      ]
+    },
+    "source": "2027/spring/cmpt/433/d100"
+  },
+  {
+    "id": "CMPT 441",
+    "title": "Computational Biology",
+    "units": 3,
+    "prereqText": "CMPT 307 with a minimum grade of C-.",
+    "prereq": {
+      "course": "CMPT 307",
+      "minGrade": "C-"
+    },
+    "source": "2026/fall/cmpt/441/d100"
+  },
+  {
+    "id": "CMPT 450",
+    "title": "Computer Architecture",
+    "units": 3,
+    "prereqText": "CMPT 295 with a minimum grade of C-.",
+    "prereq": {
+      "course": "CMPT 295",
+      "minGrade": "C-"
+    },
+    "source": "2026/spring/cmpt/450/d100"
+  },
+  {
+    "id": "CMPT 454",
+    "title": "Database Systems II",
+    "units": 3,
+    "prereqText": "(CMPT 201 or CMPT 300 or ENSC 351) and CMPT 354, both with a minimum grade of C-.",
+    "prereq": {
+      "all": [
+        {
+          "any": [
+            {
+              "course": "CMPT 201",
+              "minGrade": "C-"
+            },
+            {
+              "course": "CMPT 300",
+              "minGrade": "C-"
+            },
+            {
+              "course": "ENSC 351",
+              "minGrade": "C-"
+            }
+          ]
+        },
+        {
+          "course": "CMPT 354",
+          "minGrade": "C-"
+        }
+      ]
+    },
+    "source": "2027/spring/cmpt/454/e100"
+  },
+  {
+    "id": "CMPT 459",
+    "title": "Special Topics in Database Systems",
+    "units": 3,
+    "prereqText": "CMPT 354 with a minimum grade of C-.",
+    "prereq": {
+      "course": "CMPT 354",
+      "minGrade": "C-"
+    },
+    "source": "2025/fall/cmpt/459/d100"
+  },
+  {
+    "id": "CMPT 461",
+    "title": "Computational Photography and Image Manipulation",
+    "units": 3,
+    "prereqText": "CMPT 361 with a minimum grade of C-.",
+    "prereq": {
+      "course": "CMPT 361",
+      "minGrade": "C-"
+    },
+    "source": "2026/spring/cmpt/461/e100"
+  },
+  {
+    "id": "CMPT 464",
+    "title": "Geometric Modelling in Computer Graphics",
+    "units": 3,
+    "prereqText": "CMPT 361, MACM 316, both with a minimum grade of C-.",
+    "prereq": {
+      "all": [
+        {
+          "course": "CMPT 361",
+          "minGrade": "C-"
+        },
+        {
+          "course": "MACM 316",
+          "minGrade": "C-"
+        }
+      ]
+    },
+    "source": "2026/fall/cmpt/464/e200"
+  },
+  {
+    "id": "CMPT 466",
+    "title": "Animation",
+    "units": 3,
+    "prereqText": "CMPT 361 with a minimum grade of C-.",
+    "prereq": {
+      "course": "CMPT 361",
+      "minGrade": "C-"
+    },
+    "source": "2026/fall/cmpt/466/d100"
+  },
+  {
+    "id": "CMPT 467",
+    "title": "Visualization",
+    "units": 3,
+    "prereqText": "CMPT 225 with a minimum grade of C-. Recommended: CMPT 263 and CMPT 363.",
+    "prereq": {
+      "course": "CMPT 225",
+      "minGrade": "C-"
+    },
+    "source": "2027/spring/cmpt/467/d100"
+  },
+  {
+    "id": "CMPT 469",
+    "title": "Special Topics in Computer Graphics",
+    "units": 3,
+    "prereqText": "CMPT 361 with a minimum grade of C-.",
+    "prereq": {
+      "course": "CMPT 361",
+      "minGrade": "C-"
+    },
+    "source": "2026/fall/cmpt/469/d100"
+  },
+  {
+    "id": "CMPT 471",
+    "title": "Networking II",
+    "units": 3,
+    "prereqText": "(CMPT 201 or CMPT 300 or ENSC 351) and CMPT 371, both with a minimum grade of C-.",
+    "prereq": {
+      "all": [
+        {
+          "any": [
+            {
+              "course": "CMPT 201",
+              "minGrade": "C-"
+            },
+            {
+              "course": "CMPT 300",
+              "minGrade": "C-"
+            },
+            {
+              "course": "ENSC 351",
+              "minGrade": "C-"
+            }
+          ]
+        },
+        {
+          "course": "CMPT 371",
+          "minGrade": "C-"
+        }
+      ]
+    },
+    "source": "2027/spring/cmpt/471/d100"
+  },
+  {
     "id": "CMPT 473",
     "title": "Software Testing, Reliability and Security",
     "units": 3,
@@ -441,6 +1363,163 @@
       ]
     },
     "source": "2026/fall/cmpt/473/d100"
+  },
+  {
+    "id": "CMPT 474",
+    "title": "Web Systems Architecture",
+    "units": 3,
+    "prereqText": "CMPT 371 with a minimum grade of C-.",
+    "prereq": {
+      "course": "CMPT 371",
+      "minGrade": "C-"
+    },
+    "source": "2024/spring/cmpt/474/d100"
+  },
+  {
+    "id": "CMPT 475",
+    "title": "Requirements Engineering",
+    "units": 3,
+    "prereqText": "CMPT 275 or CMPT 276, (MACM 201 or CMPT 210) , all with a minimum grade of C- and 15 units of upper division courses. Recommended: Co-op experience.",
+    "prereq": {
+      "all": [
+        {
+          "any": [
+            {
+              "course": "CMPT 275",
+              "minGrade": "C-"
+            },
+            {
+              "course": "CMPT 276",
+              "minGrade": "C-"
+            }
+          ]
+        },
+        {
+          "any": [
+            {
+              "course": "MACM 201",
+              "minGrade": "C-"
+            },
+            {
+              "course": "CMPT 210",
+              "minGrade": "C-"
+            }
+          ]
+        },
+        {
+          "other": "15 upper division units"
+        }
+      ]
+    },
+    "source": "2025/spring/cmpt/475/e100"
+  },
+  {
+    "id": "CMPT 476",
+    "title": "Introduction to Quantum Algorithms",
+    "units": 3,
+    "prereqText": "MATH 232 or MATH 240, with a minimum grade of C-.",
+    "prereq": {
+      "any": [
+        {
+          "course": "MATH 232",
+          "minGrade": "C-"
+        },
+        {
+          "course": "MATH 240",
+          "minGrade": "C-"
+        }
+      ]
+    },
+    "source": "2026/spring/cmpt/476/d100"
+  },
+  {
+    "id": "CMPT 477",
+    "title": "Introduction to Formal Verification",
+    "units": 3,
+    "prereqText": "CMPT 275 or 276, with a minimum grade of C-.",
+    "prereq": {
+      "any": [
+        {
+          "course": "CMPT 275",
+          "minGrade": "C-"
+        },
+        {
+          "course": "CMPT 276",
+          "minGrade": "C-"
+        }
+      ]
+    },
+    "source": "2025/fall/cmpt/477/d100"
+  },
+  {
+    "id": "CMPT 479",
+    "title": "Special Topics in Computing Systems",
+    "units": 3,
+    "prereqText": "CMPT 201 or CMPT 300 or ENSC 351, with a minimum grade of C-.",
+    "prereq": {
+      "any": [
+        {
+          "course": "CMPT 201",
+          "minGrade": "C-"
+        },
+        {
+          "course": "CMPT 300",
+          "minGrade": "C-"
+        },
+        {
+          "course": "ENSC 351",
+          "minGrade": "C-"
+        }
+      ]
+    },
+    "source": "2026/fall/cmpt/479/d100"
+  },
+  {
+    "id": "CMPT 489",
+    "title": "Special Topics in Programming Languages",
+    "units": 3,
+    "prereqText": "CMPT 383 with a minimum grade of C-.",
+    "prereq": {
+      "course": "CMPT 383",
+      "minGrade": "C-"
+    },
+    "source": "2027/spring/cmpt/489/d100"
+  },
+  {
+    "id": "CMPT 494",
+    "title": "Software Systems Program Capstone Project I",
+    "units": 3,
+    "prereqText": "Students must have completed at least 15 units of upper division CMPT courses. Successful Capstone Project Proposal.",
+    "prereq": {
+      "all": [
+        {
+          "other": "15 upper division CMPT units"
+        },
+        {
+          "other": "Successful Capstone Project Proposal"
+        }
+      ]
+    },
+    "source": "2027/spring/cmpt/494/d100"
+  },
+  {
+    "id": "CMPT 495",
+    "title": "Software Systems Capstone Project II",
+    "units": 3,
+    "prereqText": "CMPT 494 with a minimum grade of C-. CMPT 495 must be taken in the term immediately following the successful completion of CMPT 494 and must be for the same project and faculty supervisor.",
+    "prereq": {
+      "course": "CMPT 494",
+      "minGrade": "C-"
+    },
+    "source": "2027/spring/cmpt/495/d100"
+  },
+  {
+    "id": "ENSC 105W",
+    "title": "Process, Form, and Convention in Professional Genres",
+    "units": 3,
+    "prereqText": "",
+    "prereq": null,
+    "source": "2026/fall/ensc/105w/d100"
   },
   {
     "id": "MACM 101",
@@ -517,6 +1596,25 @@
       ]
     },
     "source": "2027/spring/macm/316/d100"
+  },
+  {
+    "id": "MACM 476",
+    "title": "Introduction to Quantum Algorithms",
+    "units": 3,
+    "prereqText": "MATH 232 or MATH 240, with a minimum grade of C-.",
+    "prereq": {
+      "any": [
+        {
+          "course": "MATH 232",
+          "minGrade": "C-"
+        },
+        {
+          "course": "MATH 240",
+          "minGrade": "C-"
+        }
+      ]
+    },
+    "source": "2027/spring/macm/476/d100"
   },
   {
     "id": "MATH 150",
@@ -650,6 +1748,22 @@
       ]
     },
     "source": "2027/spring/math/240/d100"
+  },
+  {
+    "id": "MSE 101W",
+    "title": "Process, Form, and Convention in Professional Genres",
+    "units": 3,
+    "prereqText": "",
+    "prereq": null,
+    "source": "2026/summer/mse/101w/d100"
+  },
+  {
+    "id": "SEE 101W",
+    "title": "Process, Form and Convention in Professional Genres",
+    "units": 3,
+    "prereqText": "",
+    "prereq": null,
+    "source": "2026/fall/see/101w/d100"
   },
   {
     "id": "STAT 270",

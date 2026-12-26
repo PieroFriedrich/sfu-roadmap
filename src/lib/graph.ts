@@ -1,6 +1,6 @@
 import type { Course, Grades, Prereq, Program } from '../types.ts'
 import { listRequirements, meetsGrade } from './prereqs.ts'
-import { coursesIn, requirementKey } from './programs.ts'
+import { coursesIn, isLowerDivision, requirementKey } from './programs.ts'
 
 export type Arrow = {
   from: string
@@ -19,18 +19,18 @@ type Choices = {
 }
 
 /**
- * The courses worth drawing: all of them without a program, or else the program's courses plus
- * any you plan to take or have a grade in. Once enough options in a choice are picked, the rest
- * are left out.
+ * The courses worth drawing: the program's, or lower-division ones without a program, plus any you
+ * plan to take or have a grade in. Once enough options in a choice are picked, the rest are left
+ * out. Long lists of electives would crowd the graph, so only the ones you pick are drawn.
  */
 export function coursesToShow(courses: Course[], choices: Choices): Course[] {
   const { program, grades, metByHand, isPlanned } = choices
-  if (!program) return courses
-
   const picked = (id: string) => meetsGrade(grades[id], null) || isPlanned(id)
   const show = new Set<string>()
-  for (const { id, rule } of program.requirements) {
-    if (metByHand.includes(requirementKey(program, id))) continue
+  if (!program) courses.forEach((c) => isLowerDivision(c.id) && show.add(c.id))
+  for (const { id, rule } of program?.requirements ?? []) {
+    if (!('all' in rule || 'count' in rule)) continue
+    if (metByHand.includes(requirementKey(program!, id))) continue
     const options = coursesIn(rule)
     const isSettled = 'count' in rule && options.filter(picked).length >= rule.count
     for (const option of options) if (!isSettled || picked(option)) show.add(option)

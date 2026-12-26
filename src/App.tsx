@@ -6,8 +6,14 @@ import { courses } from './data/courses.ts'
 import { programs } from './data/programs.ts'
 import { GradeSelect } from './GradeSelect.tsx'
 import { buildGraph, coursesToShow, unmetOthers } from './lib/graph.ts'
-import { isUnlocked, listRequirements, meetsGrade, planTerms } from './lib/prereqs.ts'
-import { findVersion, parseChoice, requiredCourses } from './lib/programs.ts'
+import {
+  describeMissing,
+  isUnlocked,
+  listRequirements,
+  meetsGrade,
+  planTerms,
+} from './lib/prereqs.ts'
+import { findVersion, isLowerDivision, parseChoice, requiredCourses } from './lib/programs.ts'
 import { useProgress } from './lib/progress.ts'
 import { ProgramPicker } from './ProgramPicker.tsx'
 import { Requirements } from './Requirements.tsx'
@@ -56,10 +62,10 @@ export default function App() {
     }))
   }
 
-  /** Without a program, every course is planned unless you leave it out. */
+  /** Without a program, lower-division courses are planned unless you leave them out. */
   function isPlanned(id: string): boolean {
     if (included.includes(id)) return true
-    return !excluded.includes(id) && (required?.has(id) ?? true)
+    return !excluded.includes(id) && (required?.has(id) ?? isLowerDivision(id))
   }
 
   function togglePlanned(id: string) {
@@ -79,10 +85,12 @@ export default function App() {
     (id) => !listed.has(id) && !meetsGrade(grades[id], null),
   )
   const plan = planTerms(planned, grades, otherMet, maxPerTerm)
+  const ready = new Set(plan.terms.flat())
 
   const [view, setView] = useState<'graph' | 'list'>(() =>
     window.matchMedia('(min-width: 700px)').matches ? 'graph' : 'list',
   )
+  const [search, setSearch] = useState('')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const shown = coursesToShow(courses, {
     program,
@@ -92,6 +100,10 @@ export default function App() {
   })
   const shownIds = shown.map((c) => c.id).join()
   const selected = shown.find((c) => c.id === selectedId)
+
+  /** Ignores spaces and capitals, so "cmpt225" finds CMPT 225. */
+  const plain = (text: string) => text.toLowerCase().replaceAll(' ', '')
+  const isFound = (c: Course) => plain(`${c.id} ${c.title}`).includes(plain(search))
 
   const cardFor = (course: Course) => (
     <CourseCard
@@ -168,7 +180,10 @@ export default function App() {
             <p className="note">
               A solid arrow means you need the course. A dashed arrow means it is one of several
               options. Options outside this graph are hidden, so click a course to see everything SFU
-              accepts.
+              accepts.{' '}
+              {program
+                ? 'To add electives, open a requirement above and tick "Plan to take".'
+                : 'Without a program, this shows 100 and 200-level courses. To add others, use the list.'}
             </p>
             {selected && <div className="details">{cardFor(selected)}</div>}
             <Suspense fallback={<p>Loading the graph…</p>}>
@@ -185,15 +200,26 @@ export default function App() {
         )}
       </section>
 
+      {view === 'list' && (
+        <label className="check">
+          Find a course
+          <input
+            type="search"
+            placeholder="Code or title"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </label>
+      )}
       {view === 'list' &&
         SECTIONS.map(({ status, title, empty }) => {
-          const matching = courses.filter((c) => statusOf(c) === status)
+          const matching = courses.filter((c) => statusOf(c) === status && isFound(c))
           return (
             <section key={status}>
               <h2>
                 {title} ({matching.length})
               </h2>
-              {matching.length === 0 && <p>{empty}</p>}
+              {matching.length === 0 && <p>{search ? 'No matching courses.' : empty}</p>}
               <ul className="cards">
                 {matching.map((c) => (
                   <li key={c.id}>{cardFor(c)}</li>
@@ -225,14 +251,25 @@ export default function App() {
           ))}
         </ol>
         {plan.unplaced.length > 0 && (
-          <p className="warning">
-            Can't place {plan.unplaced.join(', ')}. Each needs a requirement you haven't met or
-            planned, or a higher grade in a completed course.
-          </p>
+          <div className="warning">
+            <p>These don't fit yet. Plan or tick off what they need:</p>
+            <ul>
+              {plan.unplaced.map((id) => (
+                <li key={id}>
+                  <strong>{id}</strong> needs{' '}
+                  {describeMissing(
+                    courses.find((c) => c.id === id)!.prereq,
+                    { grades, otherMet, ready },
+                    listed,
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
         {notAdded.length > 0 && (
           <p className="warning">
-            Required but not in this order, because their prerequisites haven't been added yet:{' '}
+            Required but not in this order, because SFU has no recent outline for them:{' '}
             {notAdded.join(', ')}.
           </p>
         )}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { courses } from '../data/courses.ts'
 import type { Course, Grades, Prereq } from '../types.ts'
-import { isUnlocked, listRequirements, meetsGrade, planTerms } from './prereqs.ts'
+import { describeMissing, isUnlocked, listRequirements, meetsGrade, planTerms } from './prereqs.ts'
 
 const none: ReadonlySet<string> = new Set()
 
@@ -101,5 +101,43 @@ describe('listRequirements', () => {
       ],
     }
     expect(listRequirements(prereq)).toEqual({ courses: ['A 1', 'B 1'], others: ['One W course'] })
+  })
+})
+
+describe('describeMissing', () => {
+  const c = (course: string) => ({ course, minGrade: 'C-' as const })
+  const prereq = { all: [c('A 1'), { any: [c('B 1'), c('X 1')] }, { other: 'Co-op' }] }
+  const missing = (grades: Grades, ready: string[] = [], others: string[] = []) =>
+    describeMissing(
+      prereq,
+      { grades, ready: new Set(ready), otherMet: new Set(others) },
+      new Set(['A 1', 'B 1', 'C 1']),
+    )
+
+  it('names only what is missing', () => {
+    expect(missing({})).toBe('A 1 and B 1 and "Co-op"')
+    expect(missing({ 'A 1': 'A' }, ['B 1'])).toBe('"Co-op"')
+    expect(missing({ 'A 1': 'A', 'X 1': 'B' }, [], ['Co-op'])).toBeNull()
+  })
+
+  it('says when a grade is too low', () => {
+    expect(missing({ 'A 1': 'D' }, ['B 1'], ['Co-op'])).toBe('C- or better in A 1')
+  })
+
+  it('groups options', () => {
+    const options = { all: [c('A 1'), { any: [c('B 1'), c('C 1')] }] }
+    const have = { grades: {}, ready: new Set<string>(), otherMet: new Set<string>() }
+    expect(describeMissing(options, have, new Set(['A 1', 'B 1', 'C 1']))).toBe(
+      'A 1 and (B 1 or C 1)',
+    )
+  })
+
+  it('uses brackets only when needed, and leaves out options that cannot be planned', () => {
+    const have = { grades: {}, ready: new Set(['A 1']), otherMet: new Set<string>() }
+    const known = new Set(['A 1', 'B 1', 'C 1'])
+    const either = { any: [c('B 1'), c('C 1')] }
+    expect(describeMissing({ all: [c('A 1'), either] }, have, known)).toBe('B 1 or C 1')
+    const nested = { any: [{ all: [c('C 1'), { any: [c('B 1'), c('X 1')] }] }, c('Y 1')] }
+    expect(describeMissing(nested, have, known)).toBe('C 1 and B 1')
   })
 })
