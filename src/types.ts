@@ -92,3 +92,12 @@ export type Program = {
 
 /** Title and units by course ID. Units are null when they vary. */
 export type Catalog = Partial<Record<string, { title: string; units: number | null }>>
+
+/** Terms each course was listed in, copied by scripts/fetch-offerings.mjs. */
+export type Offerings = {
+  source: string
+  fetchedAt: string
+  /** Every term SFU's lists covered, oldest first, such as "2027/spring". */
+  terms: string[]
+  courses: Partial<Record<string, string[]>>
+}

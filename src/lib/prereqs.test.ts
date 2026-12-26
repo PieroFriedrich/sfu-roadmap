@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { courses } from '../data/courses.ts'
 import type { Course, Grades, Prereq } from '../types.ts'
-import { describeMissing, isUnlocked, listRequirements, meetsGrade, planTerms } from './prereqs.ts'
+import { chainLengths, describeMissing, isUnlocked, listRequirements, meetsGrade, planTerms } from './prereqs.ts'
 
 const none: ReadonlySet<string> = new Set()
 
@@ -89,6 +89,32 @@ describe('planTerms', () => {
       terms: [['A 1']],
       unplaced: ['X 1', 'Y 1'],
     })
+  })
+})
+
+describe('planTerms with terms offered', () => {
+  const a = course('A 1')
+  const b = course('B 1', { course: 'A 1', minGrade: null })
+  const even = (_: string, term: number) => term % 2 === 0
+
+  it('waits for a term in which the course runs, leaving others empty', () => {
+    expect(planTerms([a, b], {}, none, 4, even).terms).toEqual([['A 1'], [], ['B 1']])
+  })
+
+  it('gives up on courses that never run, without empty terms at the end', () => {
+    const plan = planTerms([a, b], {}, none, 4, (id) => id === 'A 1')
+    expect(plan).toEqual({ terms: [['A 1']], unplaced: ['B 1'] })
+  })
+})
+
+describe('chainLengths', () => {
+  it('counts the longest way through what a course holds up', () => {
+    const list = [
+      course('A 1'),
+      course('B 1', { course: 'A 1', minGrade: null }),
+      course('C 1', { any: [{ course: 'A 1', minGrade: null }, { course: 'B 1', minGrade: null }] }),
+    ]
+    expect(Object.fromEntries(chainLengths(list))).toEqual({ 'A 1': 2, 'B 1': 1, 'C 1': 0 })
   })
 })
 

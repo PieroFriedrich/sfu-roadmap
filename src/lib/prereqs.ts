@@ -30,27 +30,33 @@ export function isUnlocked(course: Course, grades: Grades, otherMet: ReadonlySet
 }
 
 export type TermPlan = {
-  /** Course IDs for each term, in order. */
+  /** Course IDs for each term, in order. A term is empty when nothing you need runs in it. */
   terms: string[][]
   /** Courses whose requirements can't be met by the plan and your grades. */
   unplaced: string[]
 }
 
+/** After this many terms in a row with nothing to take, every season has been tried. */
+const MAX_EMPTY = 3
+
 /**
- * Puts courses in the earliest term possible, at most `maxPerTerm` at a time.
- * Assumes you earn the minimum grade needed in every planned course.
+ * Puts courses in the earliest term possible, at most `maxPerTerm` at a time. When more could be
+ * taken, earlier ones in `courses` go first. `runs` says whether a course is offered in a term,
+ * counted from 0. Assumes you earn the minimum grade needed in every planned course.
  */
 export function planTerms(
   courses: Course[],
   grades: Grades,
   otherMet: ReadonlySet<string>,
   maxPerTerm: number,
+  runs: (id: string, term: number) => boolean = () => true,
 ): TermPlan {
   const terms: string[][] = []
   const finished = new Set<string>()
   let remaining = courses
+  let empty = 0
 
-  while (remaining.length > 0) {
+  while (remaining.length > 0 && empty < MAX_EMPTY) {
     const term: string[] = []
     const canTake = (course: Course) =>
       course.prereq === null ||
@@ -65,18 +71,35 @@ export function planTerms(
 
     // Search again after each pick, since it may allow a course to be taken alongside it.
     while (term.length < maxPerTerm) {
-      const next = remaining.find((c) => !term.includes(c.id) && canTake(c))
+      const next = remaining.find((c) => !term.includes(c.id) && runs(c.id, terms.length) && canTake(c))
       if (!next) break
       term.push(next.id)
     }
 
-    if (term.length === 0) break
+    empty = term.length === 0 ? empty + 1 : 0
     terms.push(term)
     term.forEach((id) => finished.add(id))
     remaining = remaining.filter((c) => !finished.has(c.id))
   }
 
-  return { terms, unplaced: remaining.map((c) => c.id) }
+  return { terms: terms.slice(0, terms.length - empty), unplaced: remaining.map((c) => c.id) }
+}
+
+/** How many courses in a row, among those given, each one holds up. */
+export function chainLengths(courses: Course[]): Map<string, number> {
+  const lengths = new Map<string, number>()
+  function lengthOf(id: string, path: string[]): number {
+    const known = lengths.get(id)
+    if (known !== undefined) return known
+    const next = courses.filter(
+      (c) => !path.includes(c.id) && listRequirements(c.prereq).courses.includes(id),
+    )
+    const length = Math.max(0, ...next.map((c) => 1 + lengthOf(c.id, [...path, c.id])))
+    lengths.set(id, length)
+    return length
+  }
+  for (const { id } of courses) lengthOf(id, [id])
+  return lengths
 }
 
 /** Every course and non-course requirement mentioned anywhere in a prerequisite. */

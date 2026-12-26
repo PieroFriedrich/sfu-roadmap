@@ -3,6 +3,7 @@ import type { Arrow } from './lib/graph.ts'
 import { isEarned } from './lib/prereqs.ts'
 import type { Roadmap } from './lib/useRoadmap.ts'
 import { PrereqText } from './PrereqText.tsx'
+import { RunsIn } from './RunsIn.tsx'
 import { STATUS_NAMES } from './types.ts'
 import type { Course, Prereq } from './types.ts'
 
@@ -92,6 +93,7 @@ export function CoursePanel(props: {
       <p className="title">
         {course.title} · {course.units} units
       </p>
+      <RunsIn id={course.id} />
       <div className="controls">
         <GradeSelect id={course.id} grade={roadmap.grades[course.id]} onChange={roadmap.setGrade} />
         {status !== 'completed' && (

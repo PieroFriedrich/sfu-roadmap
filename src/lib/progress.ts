@@ -19,6 +19,10 @@ export type Progress = {
   /** Program requirements marked as met by hand, as "version id#requirement id". */
   metByHand: string[]
   maxPerTerm: number
+  /** First term of the plan, such as "2027/fall", or null for the next one. */
+  startTerm: string | null
+  /** Whether to plan courses in summer terms. */
+  summers: boolean
 }
 
 export const EMPTY: Progress = {
@@ -29,7 +33,11 @@ export const EMPTY: Progress = {
   program: null,
   metByHand: [],
   maxPerTerm: 4,
+  startTerm: null,
+  summers: false,
 }
+
+const TERM = /^\d{4}\/(spring|summer|fall)$/
 
 const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((v) => typeof v === 'string') : []
@@ -46,6 +54,8 @@ export function clean(saved: Record<string, unknown>): Progress {
     program: typeof saved.program === 'string' ? saved.program : null,
     metByHand: strings(saved.metByHand),
     maxPerTerm: Number.isInteger(max) && max >= 1 && max <= 6 ? max : EMPTY.maxPerTerm,
+    startTerm: TERM.test(saved.startTerm as string) ? (saved.startTerm as string) : null,
+    summers: saved.summers === true,
   }
 }
 
@@ -58,8 +68,11 @@ function canonical({ grades, ...rest }: Progress): string {
 
 export const sameProgress = (a: Progress, b: Progress) => canonical(a) === canonical(b)
 
-/** True if nothing worth keeping was entered. The number of courses per term doesn't count. */
-export const isEmpty = (p: Progress) => sameProgress(p, { ...EMPTY, maxPerTerm: p.maxPerTerm })
+/** True if nothing worth keeping was entered. Settings of the plan don't count. */
+export function isEmpty(p: Progress): boolean {
+  const { maxPerTerm, startTerm, summers } = p
+  return sameProgress(p, { ...EMPTY, maxPerTerm, startTerm, summers })
+}
 
 const BACKUP_APP = 'sfu-roadmap'
 const BACKUP_VERSION = 1

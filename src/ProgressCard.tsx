@@ -50,7 +50,7 @@ export function ProgressCard(props: {
       <Circle groups={groups} met={met} total={total} />
       <div>
         <p className="title">
-          {props.isLink ? <a href="#requirements">Requirements</a> : 'Requirements'}
+          {props.isLink ? <a href="#requirements">Requirements met</a> : 'Requirements met'}
         </p>
         <dl>
           {groups.map((g) => (

@@ -1,12 +1,7 @@
+import { termName } from './lib/offerings.ts'
 import { compareCalendars } from './lib/programs.ts'
 import type { ProgramChoice } from './lib/programs.ts'
 import type { Program } from './types.ts'
-
-/** "2027/spring" as "Spring 2027". */
-function calendarName(calendar: string): string {
-  const [year, term] = calendar.split('/')
-  return `${term[0].toUpperCase()}${term.slice(1)} ${year}`
-}
 
 export function ProgramPicker(props: {
   programs: Program[]
@@ -51,7 +46,7 @@ export function ProgramPicker(props: {
             >
               {calendarsOf(choice.path).map((c) => (
                 <option key={c} value={c}>
-                  {calendarName(c)}
+                  {termName(c)}
                 </option>
               ))}
             </select>

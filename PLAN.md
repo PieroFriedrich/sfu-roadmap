@@ -11,7 +11,8 @@ You applied to SFU for Computing Science and want an app that puts your courses 
    - Your exercise, done: `.claude/rules/design.md`, a rule that loads only for interface files.
    - Stage 2, built: progress circle and a new Requirements tab.
    - Stage 3, built: Plan and Courses tabs, and a phone version of the roadmap that shows courses in steps.
-2. **Terms offered:** Step 10. The suggested order assumes every course runs every term.
+2. **Terms offered**, done: `npm run offerings:fetch` saves the terms SFU listed each course in, and the Plan tab uses them. Sections and professors are not included.
+   - Your exercise, done: a `/refresh-offerings` skill that you or Claude can start. It runs `npm test` itself, because the hook only runs after Claude's Edit and Write tools.
 3. **Launch safety:** done, except that Neon doesn't enforce which websites may reach the live data. See Step 8.
 4. **Sample button and README:** stage 4 in Step 8.
 5. **Limits the app doesn't check:**
@@ -282,10 +283,10 @@ Keep it out of `courses.json`, because it changes often and is less certain than
 
 | File | Contents | Source |
 |---|---|---|
-| `src/data/offerings.json` | Terms offered, sections, professors | SFU outlines API |
+| `src/data/offerings.json` | Terms offered (done), later sections and professors | SFU outlines API |
 | `src/data/ratings.json` | Course difficulty, professor ratings | Other platforms |
 
-- Record `source` and `fetchedAt` on every entry.
+- Record `source` and `fetchedAt`: once for `offerings.json`, which is always replaced whole, and on every entry for ratings.
 - Past terms suggest when a course runs; they don't guarantee it.
 - Before collecting ratings, check each platform's terms and whether it has an API. If automated collection isn't allowed, enter the few you need by hand.
 - Write a separate rule for these files, as you did for programs in Step 7.

@@ -1,5 +1,6 @@
 import { GradeSelect } from './GradeSelect.tsx'
 import { PrereqText } from './PrereqText.tsx'
+import { RunsIn } from './RunsIn.tsx'
 import { STATUS_NAMES } from './types.ts'
 import type { Course, Grade, Status } from './types.ts'
 
@@ -22,6 +23,7 @@ export function CourseCard(props: {
       <p className="title">
         {course.title} · {course.units} units
       </p>
+      <RunsIn id={course.id} />
       <PrereqText course={course} />
       <div className="controls">
         <GradeSelect id={course.id} grade={props.grade} onChange={props.onGrade} />

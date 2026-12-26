@@ -10,6 +10,8 @@ const progress: Progress = {
   program: '2027/spring/a/b',
   metByHand: ['2027/spring/a/b#wqb'],
   maxPerTerm: 3,
+  startTerm: '2027/fall',
+  summers: true,
 }
 
 describe('backup', () => {
@@ -37,7 +39,14 @@ describe('backup', () => {
       included: [],
       program: null,
       metByHand: [],
+      startTerm: null,
+      summers: false,
     })
+  })
+
+  it('ignores a first term it cannot read', () => {
+    const text = toBackup(progress).replace('2027/fall', 'next year')
+    expect(fromBackup(text).startTerm).toBeNull()
   })
 
   it('drops invalid grades', () => {
