@@ -68,6 +68,12 @@ button[aria-pressed='true'] {
   font-size: 14px;
 }
 
+.account {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+}
+
 .controls {
   display: flex;
   flex-wrap: wrap;

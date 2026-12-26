@@ -218,6 +218,7 @@ Nobody has to sign up. It's for you now, and possibly for employers and other st
 
 **Before sharing the link**
 - Replace Neon's shared Google key, which is only for development, with your own.
+- Turn off email and password sign-up, which Neon switches on by default, once the two-account test is done.
 - Turn off sign-in from `localhost` for the live database, and use a separate database branch for development.
 - Never commit passwords or secret keys. Anything in a `VITE_` variable is public.
 

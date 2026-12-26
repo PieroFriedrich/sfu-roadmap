@@ -15,6 +15,8 @@ import type { Course, Grade, Status } from './types.ts'
 
 // Loaded only when shown, because it brings the graph libraries with it.
 const CourseGraph = lazy(() => import('./CourseGraph.tsx'))
+// Loaded separately, so the app doesn't wait for the sign-in library, and works without it.
+const Account = lazy(() => import('./Account.tsx').catch(() => ({ default: () => <></> })))
 
 const SECTIONS: { status: Status; title: string; empty: string }[] = [
   { status: 'available', title: 'Available', empty: 'Nothing is available yet.' },
@@ -107,6 +109,9 @@ export default function App() {
       <header>
         <h1>SFU course roadmap</h1>
         <p>Enter the grades you have earned to see what you can take next.</p>
+        <Suspense fallback={null}>
+          <Account />
+        </Suspense>
       </header>
 
       <ProgramPicker
