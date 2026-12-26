@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { courses } from '../data/courses.ts'
 import { programs } from '../data/programs.ts'
 import type { Course, Grades, Prereq } from '../types.ts'
-import { buildGraph, coursesToShow, simplify, unmetOthers } from './graph.ts'
+import { buildGraph, coursesToShow, inSteps, simplify, unmetOthers } from './graph.ts'
 import { requirementKey, requiredCourses } from './programs.ts'
 
 const program = programs.find((p) => p.path.startsWith('computing-science/major/'))!
@@ -126,6 +126,30 @@ describe('simplify', () => {
       expect(kept.length).toBeLessThan(arrows.length)
       for (const { id } of shown) expect(reach(kept, id)).toEqual(reach(arrows, id))
     }
+  })
+})
+
+describe('inSteps', () => {
+  it('puts every course once, after all that leads to it', () => {
+    for (const p of [undefined, ...programs]) {
+      const required = p && requiredCourses(p, [])
+      const isPlanned = (id: string) => required?.has(id) ?? false
+      const shown = coursesToShow(courses, { program: p, grades: {}, metByHand: [], isPlanned })
+      const graph = buildGraph(shown)
+      const { steps, alone } = inSteps(graph)
+      expect(idsOf([...steps.flat(), ...alone]).sort()).toEqual(idsOf(shown).sort())
+      const stepOf = (id: string) => steps.findIndex((s) => idsOf(s).includes(id))
+      for (const a of graph.arrows) expect(stepOf(a.from)).toBeLessThan(stepOf(a.to))
+    }
+  })
+
+  it('still finishes when courses lead to each other', () => {
+    const [a, b] = ['A 1', 'B 1'].map((id) => ({ id }) as Course)
+    const arrows = [
+      { from: 'A 1', to: 'B 1', required: true },
+      { from: 'B 1', to: 'A 1', required: true },
+    ]
+    expect(inSteps({ courses: [a, b], arrows }).steps.flat()).toHaveLength(2)
   })
 })
 

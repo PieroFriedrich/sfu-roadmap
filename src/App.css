@@ -98,7 +98,7 @@ button {
   cursor: pointer;
 }
 
-button:hover:not(:disabled, .box, .link) {
+button:hover:not(:disabled, .box, .link, [aria-pressed='true']) {
   background: var(--border);
 }
 
@@ -331,6 +331,15 @@ details:not([open]) {
 }
 
 @media (max-width: 699px) {
+  /* While a course is open, its details need the space. */
+  .behind {
+    display: none;
+  }
+
+  .panel {
+    max-height: 50%;
+  }
+
   header {
     padding: 8px 12px;
   }
@@ -446,6 +455,116 @@ ol {
 
 .warning {
   color: var(--warning);
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filters [aria-pressed='true'] {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.terms {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 12px;
+}
+
+.terms > li {
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.terms ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.terms ul > li {
+  display: grid;
+}
+
+.terms strong,
+.unplaced strong {
+  color: var(--text-h);
+}
+
+.choice .unplaced {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.choice .unplaced li {
+  display: block;
+}
+
+.steps {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  padding: 16px 12px 24px;
+}
+
+/* Room to scroll the last courses above the details. */
+.steps.with-panel {
+  padding-bottom: 60dvh;
+}
+
+.steps section + section {
+  margin-top: 16px;
+}
+
+.steps h2 {
+  font-size: 14px;
+}
+
+.steps ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.steps li {
+  display: grid;
+}
+
+.steps .box {
+  min-height: 58px;
+  padding: 6px 2px;
+  font-size: 12px;
+}
+
+/* Shows the row above when a tapped course is scrolled into view. */
+.steps .box.selected {
+  scroll-margin-top: 104px;
+}
+
+.steps .box strong {
+  font-size: 15px;
+}
+
+.box.near {
+  outline: 2px solid var(--text-h);
+}
+
+.link-name {
+  font-weight: 600;
 }
 
 .unlisted {

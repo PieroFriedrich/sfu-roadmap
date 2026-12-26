@@ -3,20 +3,16 @@ import { Background, BaseEdge, Controls, Handle, Position, ReactFlow } from '@xy
 import type { Edge, EdgeProps, Node, NodeProps } from '@xyflow/react'
 import '@xyflow/react/style.css'
 import { useState } from 'react'
+import './CourseBox.css'
 import './CourseGraph.css'
 import { simplify } from './lib/graph.ts'
 import type { Arrow, CourseGraph as CourseGraphData } from './lib/graph.ts'
+import { STATUS_NAMES } from './types.ts'
 import type { Course, Status } from './types.ts'
 
 const WIDTH = 140
 const HEIGHT = 62
 const GAP = 20
-
-const STATUS_NAMES: Record<Status, string> = {
-  completed: '✓ Completed',
-  available: 'Available',
-  locked: 'Locked',
-}
 
 type CourseNode = Node<{
   course: Course

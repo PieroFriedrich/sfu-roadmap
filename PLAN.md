@@ -6,11 +6,11 @@ You applied to SFU for Computing Science and want an app that puts your courses 
 **Progress:** Steps 1 to 7 and Step 9 are done. In Step 8, accounts work on the live site. `courses.json` has 77 courses, covering both programs up to graduation.
 
 **What's left, in order:**
-1. **Look and usability:** a NeetCode-style roadmap in SFU's colours, built in three stages:
+1. **Look and usability:** a NeetCode-style roadmap in SFU's colours, done in three stages:
    - Stage 1, built: tabs, theme button, full-screen graph, course details at the side.
    - Your exercise, done: `.claude/rules/design.md`, a rule that loads only for interface files.
    - Stage 2, built: progress circle and a new Requirements tab.
-   - Stage 3: Plan and Courses tabs, and a phone version of the roadmap, which is still too wide to read there.
+   - Stage 3, built: Plan and Courses tabs, and a phone version of the roadmap that shows courses in steps.
 2. **Terms offered:** Step 10. The suggested order assumes every course runs every term.
 3. **Launch safety:** done, except that Neon doesn't enforce which websites may reach the live data. See Step 8.
 4. **Sample button and README:** stage 4 in Step 8.

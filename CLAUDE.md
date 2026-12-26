@@ -18,13 +18,15 @@ npm run program:fetch -- 2027/spring software-systems/major/bachelor-of-science 
 ```
 
 ## Architecture
-Course data flows one way: SFU API → `scripts/fetch-course.mjs` → `src/data/courses.json` → `src/lib/prereqs.ts` → `src/App.tsx`.
+Course data flows one way: SFU API → `scripts/fetch-course.mjs` → `src/data/courses.json` → `src/lib/prereqs.ts` → `src/lib/useRoadmap.ts` → the tabs in `src/App.tsx`.
 
 - **Two authors for each course.** The script owns every field except `prereq`, which is written by hand from `prereqText`. The script deletes `prereq` when a course is new or SFU's text changed, and `npm test` fails until it is rewritten.
 - **Programs work the same way.** `scripts/fetch-program.mjs` owns `catalog.json` and every field of `programs.json` except `requirements` and `note`, which are written from `text`. Each entry is one version of a program, shared by every calendar with identical text; `id` never changes because saved progress refers to it. `src/lib/programs.ts` evaluates requirements and finds the version for a calendar. Anything SFU words ambiguously, or the app can't check, gets a `manual` rule.
 - **`catalog.json` is wider than `courses.json`.** It has the title and units of every course a program mentions, so they count toward requirements. Only courses in `courses.json` have prerequisites and can be planned.
 - **`src/lib/prereqs.ts` is pure logic** with no React or storage. `Prereq` (in `src/types.ts`) is a recursive tree, and `isUnlocked` and `planTerms` share one evaluator, `isMet`.
-- **The graph is derived from `prereq`.** `src/lib/graph.ts` decides which courses and arrows to draw, and hides options outside the chosen program. `src/CourseGraph.tsx` lays them out and is loaded only when shown, so don't import it or its libraries from other files.
+- **`src/lib/useRoadmap.ts` holds what every tab shares**: progress, everything derived from it, and the functions that change it. `App.tsx` calls it once and passes the result down. The open tab is kept in the address, such as `#plan`.
+- **The roadmap is derived from `prereq`.** `src/lib/graph.ts` decides which courses and arrows to show, hides options outside the chosen program, and leaves out arrows that others already lead to. It is drawn twice: as a graph by `src/CourseGraph.tsx`, and in steps by `src/PhoneRoadmap.tsx` below 700px. `CourseGraph.tsx` is loaded only when shown, so don't import it or its libraries from other files.
+- **`src/Account.tsx` must stay in the page even while its menu is closed**, because it also starts and stops syncing. Messages nobody should miss go in `notices`, which shows on every tab.
 - **JSON data is cast, not type-checked.** `src/data/courses.test.ts` and `programs.test.ts` validate its real shape, so update them whenever the matching types change.
 - **Progress is kept in localStorage first** by `src/lib/progress.ts`: grades, the chosen program, requirements ticked off by hand, and planning choices. Course status is always derived, never stored. Accounts are optional, and an account's progress has its own keys, never mixed with the browser's own.
 - **`src/lib/sync.ts` keeps an account's progress the same in the browser and the database.** It has no network or React code, so test changes there. It must never replace changes silently: a conflict is the user's choice. `src/lib/account.ts` runs it, and `src/lib/neon.ts` is the only file that talks to Neon.

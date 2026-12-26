@@ -12,41 +12,63 @@ export function PlanView({ roadmap }: { roadmap: Roadmap }) {
   )
   const plan = planTerms(planned, grades, otherMet, maxPerTerm)
   const ready = new Set(plan.terms.flat())
+  const courseOf = (id: string) => courses.find((c) => c.id === id)!
+  const unitsOf = (ids: string[]) => ids.reduce((sum, id) => sum + courseOf(id).units, 0)
 
   return (
     <section>
       <h1>Suggested order</h1>
-      <label className="check">
-        Courses per term, at most
-        <select
-          value={maxPerTerm}
-          onChange={(e) => setProgress((p) => ({ ...p, maxPerTerm: Number(e.target.value) }))}
-        >
-          {[1, 2, 3, 4, 5, 6].map((n) => (
-            <option key={n}>{n}</option>
-          ))}
-        </select>
-      </label>
-      {planned.length === 0 && <p>No courses left to plan.</p>}
+      <div className="controls">
+        <label className="check">
+          Courses per term, at most
+          <select
+            value={maxPerTerm}
+            onChange={(e) => setProgress((p) => ({ ...p, maxPerTerm: Number(e.target.value) }))}
+          >
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <option key={n}>{n}</option>
+            ))}
+          </select>
+        </label>
+        {ready.size > 0 && (
+          <span>
+            {ready.size} {ready.size === 1 ? 'course' : 'courses'} in {plan.terms.length}{' '}
+            {plan.terms.length === 1 ? 'term' : 'terms'}
+          </span>
+        )}
+      </div>
+      {planned.length === 0 && (
+        <p>No courses left to plan. Tick "Plan to take" on a course to add it.</p>
+      )}
+
       <ol className="terms">
         {plan.terms.map((term, i) => (
           <li key={term.join()}>
-            <strong>Term {i + 1}:</strong> {term.join(', ')}
+            <div className="card-top">
+              <h2>Term {i + 1}</h2>
+              <span className="note">{unitsOf(term)} units</span>
+            </div>
+            <ul>
+              {term.map((id) => (
+                <li key={id}>
+                  <strong>{id}</strong>
+                  <span className="note">{courseOf(id).title}</span>
+                </li>
+              ))}
+            </ul>
           </li>
         ))}
       </ol>
+
       {plan.unplaced.length > 0 && (
-        <div className="warning">
-          <p>These don't fit yet. Plan or tick off what they need:</p>
-          <ul>
+        <div className="choice">
+          <h2 className="warning">Not placed yet ({plan.unplaced.length})</h2>
+          <p>Plan or tick off what these need, and they will join the terms above.</p>
+          <ul className="unplaced">
             {plan.unplaced.map((id) => (
               <li key={id}>
                 <strong>{id}</strong> needs{' '}
-                {describeMissing(
-                  courses.find((c) => c.id === id)!.prereq,
-                  { grades, otherMet, ready },
-                  listed,
-                )}
+                {describeMissing(courseOf(id).prereq, { grades, otherMet, ready }, listed)}
               </li>
             ))}
           </ul>

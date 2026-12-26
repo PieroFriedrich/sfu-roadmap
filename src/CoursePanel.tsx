@@ -3,9 +3,8 @@ import type { Arrow } from './lib/graph.ts'
 import { isEarned } from './lib/prereqs.ts'
 import type { Roadmap } from './lib/useRoadmap.ts'
 import { PrereqText } from './PrereqText.tsx'
+import { STATUS_NAMES } from './types.ts'
 import type { Course, Prereq } from './types.ts'
-
-const STATUS_NAMES = { completed: '✓ Completed', available: 'Available', locked: 'Locked' }
 
 /** One requirement and everything inside it, ticked where it is met. */
 function Need(props: {

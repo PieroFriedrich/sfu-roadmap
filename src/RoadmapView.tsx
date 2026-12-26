@@ -1,23 +1,41 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react'
 import { CoursePanel } from './CoursePanel.tsx'
 import { programs } from './data/programs.ts'
 import { buildGraph, coursesToShow, unmetOthers } from './lib/graph.ts'
 import type { Roadmap } from './lib/useRoadmap.ts'
+import { PhoneRoadmap } from './PhoneRoadmap.tsx'
 import { ProgramPicker } from './ProgramPicker.tsx'
 import { ProgressCard } from './ProgressCard.tsx'
+import type { Course } from './types.ts'
 
 // Loaded only when shown, because it brings the graph libraries with it.
 const CourseGraph = lazy(() => import('./CourseGraph.tsx'))
+
+// Matches the phone styles in App.css.
+const phone = window.matchMedia('(max-width: 699px)')
+function subscribe(listener: () => void) {
+  phone.addEventListener('change', listener)
+  return () => phone.removeEventListener('change', listener)
+}
 
 /** The graph, filling the screen, with a card on the side. */
 export function RoadmapView({ roadmap }: { roadmap: Roadmap }) {
   const { courses, program, grades, statusOf, isPlanned } = roadmap
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const isPhone = useSyncExternalStore(subscribe, () => phone.matches)
   const metByHand = roadmap.progress.metByHand
   const shown = coursesToShow(courses, { program, grades, metByHand, isPlanned })
   const shownIds = new Set(shown.map((c) => c.id))
   const graph = buildGraph(shown)
   const selected = shown.find((c) => c.id === selectedId)
+  const drawing = {
+    graph,
+    statusOf,
+    needsMore: (c: Course) =>
+      statusOf(c) === 'locked' && unmetOthers(c, roadmap.otherMet).length > 0,
+    selected: selected?.id ?? null,
+    onSelect: setSelectedId,
+  }
 
   useEffect(() => {
     const close = (event: KeyboardEvent) => {
@@ -31,18 +49,13 @@ export function RoadmapView({ roadmap }: { roadmap: Roadmap }) {
     <div className="roadmap">
       <h1 className="hidden">Course roadmap</h1>
       <div className="graph-area">
-        <Suspense fallback={<p className="loading">Loading the roadmap…</p>}>
-          <CourseGraph
-            key={[...shownIds].join()}
-            graph={graph}
-            statusOf={statusOf}
-            needsMore={(c) =>
-              statusOf(c) === 'locked' && unmetOthers(c, roadmap.otherMet).length > 0
-            }
-            selected={selected?.id ?? null}
-            onSelect={setSelectedId}
-          />
-        </Suspense>
+        {isPhone ? (
+          <PhoneRoadmap {...drawing} />
+        ) : (
+          <Suspense fallback={<p className="loading">Loading the roadmap…</p>}>
+            <CourseGraph key={[...shownIds].join()} {...drawing} />
+          </Suspense>
+        )}
       </div>
       {selected && (
         <CoursePanel
@@ -68,9 +81,17 @@ export function RoadmapView({ roadmap }: { roadmap: Roadmap }) {
         <details>
           <summary>How to read this</summary>
           <ul className="legend">
-            <li>Lines run down from a course to what it leads to.</li>
-            <li>A dashed line means the course is one of several options.</li>
-            <li>Click a course to see all it needs and to enter your grade.</li>
+            {isPhone ? (
+              <li>Courses in each step can need any of the steps above.</li>
+            ) : (
+              <>
+                <li>Lines run down from a course to what it leads to.</li>
+                <li>A dashed line means the course is one of several options.</li>
+              </>
+            )}
+            <li>
+              {isPhone ? 'Tap' : 'Click'} a course to see all it needs and to enter your grade.
+            </li>
             <li>
               {program
                 ? 'Electives appear once you tick "Plan to take" under Requirements.'

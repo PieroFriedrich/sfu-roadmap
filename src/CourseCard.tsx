@@ -1,5 +1,6 @@
 import { GradeSelect } from './GradeSelect.tsx'
 import { PrereqText } from './PrereqText.tsx'
+import { STATUS_NAMES } from './types.ts'
 import type { Course, Grade, Status } from './types.ts'
 
 /** A course's facts, with controls for its grade and whether it is planned. */
@@ -14,7 +15,10 @@ export function CourseCard(props: {
   const { course, status } = props
   return (
     <div className={`card ${status}`}>
-      <h3>{course.id}</h3>
+      <div className="card-top">
+        <h3>{course.id}</h3>
+        <span className="tag">{STATUS_NAMES[status]}</span>
+      </div>
       <p className="title">
         {course.title} · {course.units} units
       </p>

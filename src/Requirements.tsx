@@ -5,9 +5,8 @@ import { checkRule, countsToward, coursesIn } from './lib/programs.ts'
 import type { RequirementStatus } from './lib/programs.ts'
 import type { Roadmap } from './lib/useRoadmap.ts'
 import { ProgressCard } from './ProgressCard.tsx'
+import { STATUS_NAMES } from './types.ts'
 import type { Grades, Program, Rule } from './types.ts'
-
-const STATUS_NAMES = { completed: '✓ Completed', available: 'Available', locked: 'Locked' }
 
 function describe({ status, byHand }: RequirementStatus): string {
   if (status.met) return '✓ Met'

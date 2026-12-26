@@ -96,6 +96,27 @@ function leadsTo(from: string, to: string, arrows: Arrow[]): boolean {
   return reached.has(to)
 }
 
+/**
+ * Courses in steps, for screens too narrow for the graph. Each comes in a later step than
+ * everything that leads to it. Courses without arrows are returned on their own.
+ */
+export function inSteps({ courses, arrows }: CourseGraph): { steps: Course[][]; alone: Course[] } {
+  const linked = new Set(arrows.flatMap((a) => [a.from, a.to]))
+  const depths = new Map<string, number>()
+  function depthOf(id: string, path: string[] = []): number {
+    const known = depths.get(id)
+    if (known !== undefined) return known
+    // If courses ever lead to each other, the way back is ignored.
+    const before = arrows.filter((a) => a.to === id && a.from !== id && !path.includes(a.from))
+    const depth = Math.max(-1, ...before.map((a) => depthOf(a.from, [...path, id]))) + 1
+    depths.set(id, depth)
+    return depth
+  }
+  const steps: Course[][] = []
+  for (const course of courses) if (linked.has(course.id)) (steps[depthOf(course.id)] ??= []).push(course)
+  return { steps: steps.filter(Boolean), alone: courses.filter((c) => !linked.has(c.id)) }
+}
+
 /** Non-course requirements you haven't ticked off, such as "One W course". */
 export function unmetOthers(course: Course, otherMet: ReadonlySet<string>): string[] {
   return listRequirements(course.prereq).others.filter((o) => !otherMet.has(o))

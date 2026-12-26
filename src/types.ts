@@ -33,6 +33,13 @@ export type Course = {
 /** Completed: passed. Available: its prerequisites are met. */
 export type Status = 'completed' | 'available' | 'locked'
 
+/** Always shown with a status color, so nobody has to tell colors apart. */
+export const STATUS_NAMES: Record<Status, string> = {
+  completed: '✓ Completed',
+  available: 'Available',
+  locked: 'Locked',
+}
+
 /** Grades earned so far, by course ID. */
 export type Grades = Partial<Record<string, Grade>>
 
