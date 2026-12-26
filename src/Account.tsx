@@ -1,11 +1,16 @@
 import { useEffect, useState } from 'react'
-import { AccountSync } from './AccountSync.tsx'
+import type { ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+import { SyncQuestion, SyncStatus } from './AccountSync.tsx'
 import { leave, signedIn, signedOut, useSync } from './lib/account.ts'
 import { auth, deleteAccount } from './lib/neon.ts'
 import { useAccountId } from './lib/progress.ts'
 
-/** Signing in and out. Loaded only after the rest of the app, because it brings Neon's library. */
-export default function Account() {
+/**
+ * Signing in and out. Loaded only after the rest of the app, because it brings Neon's library.
+ * Anything you shouldn't miss goes to `notices`, outside the menu this is in.
+ */
+export default function Account({ notices }: { notices: HTMLElement | null }) {
   const { data, isPending, error } = auth.useSession()
   const userId = data?.user.id
   const accountId = useAccountId()
@@ -30,6 +35,8 @@ export default function Account() {
       setMessage(failure)
     }
     setBusy(false)
+    // Otherwise the menu could cover the message.
+    document.getElementById('account-menu')?.hidePopover()
   }
 
   const signIn = () =>
@@ -65,6 +72,16 @@ export default function Account() {
     }, "Couldn't delete your account. Please try again.")
   }
 
+  const notify = (content: ReactNode) =>
+    notices &&
+    createPortal(
+      <>
+        {content}
+        <p role="status">{message}</p>
+      </>,
+      notices,
+    )
+
   if (isPending && !accountId) return <p className="note">Checking whether you're signed in…</p>
 
   if (data) {
@@ -81,8 +98,8 @@ export default function Account() {
             Delete my account
           </button>
         </div>
-        {sync && <AccountSync sync={sync} />}
-        <p role="status">{message}</p>
+        {sync && <SyncStatus sync={sync} />}
+        {notify(sync && <SyncQuestion sync={sync} />)}
       </div>
     )
   }
@@ -114,12 +131,15 @@ export default function Account() {
           </button>
         )}
       </div>
-      {accountId ? (
-        <p className="warning">
-          You've been signed out, and some changes aren't in your account yet. Sign in again to save
-          them.
-        </p>
-      ) : (
+      {notify(
+        accountId && (
+          <p className="warning">
+            You've been signed out, and some changes aren't in your account yet. Sign in again to
+            save them.
+          </p>
+        ),
+      )}
+      {!accountId && (
         <details className="note">
           <summary>Optional: use your progress on any device</summary>
           <p>
@@ -131,7 +151,7 @@ export default function Account() {
         </details>
       )}
       <p role="status">
-        {message || (error ? "Couldn't check whether you're signed in. The app still works." : '')}
+        {error ? "Couldn't check whether you're signed in. The app still works." : ''}
       </p>
     </div>
   )

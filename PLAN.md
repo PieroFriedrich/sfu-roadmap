@@ -6,9 +6,13 @@ You applied to SFU for Computing Science and want an app that puts your courses 
 **Progress:** Steps 1 to 7 and Step 9 are done. In Step 8, accounts work on the live site. `courses.json` has 77 courses, covering both programs up to graduation.
 
 **What's left, in order:**
-1. **Launch safety:** the "Before sharing the link" list in Step 8.
+1. **Look and usability:** a NeetCode-style roadmap in SFU's colours, built in three stages:
+   - Stage 1, built: tabs, theme button, full-screen graph, course details at the side.
+   - Your exercise, done: `.claude/rules/design.md`, a rule that loads only for interface files.
+   - Stage 2, built: progress circle and a new Requirements tab.
+   - Stage 3: Plan and Courses tabs, and a phone version of the roadmap, which is still too wide to read there.
 2. **Terms offered:** Step 10. The suggested order assumes every course runs every term.
-3. **Look and usability**, including the graph on phones, which is too wide to read once electives are added.
+3. **Launch safety:** done, except that Neon doesn't enforce which websites may reach the live data. See Step 8.
 4. **Sample button and README:** stage 4 in Step 8.
 5. **Limits the app doesn't check:**
    - Unit counts in prerequisites, such as "15 upper division CMPT units" for CMPT 473 and 494. You tick these off yourself, so the suggested order can't place them on its own.
@@ -231,12 +235,13 @@ Nobody has to sign up. It's for you now, and possibly for employers and other st
 4. **For employers.** A "Try with sample progress" button that doesn't replace saved progress, and a real README.
 
 **Before sharing the link**
-- Replace Neon's shared Google key, which is only for development, with your own.
+- **Done:** both Neon branches use your own Google key, and the Google app is published. Google may show the `neon.tech` address instead of the app's name until its branding is verified, which is optional.
+- **Done:** the privacy page is live at `/privacy.html`. Update it whenever what the app saves changes.
 - **Done:** email sign-up is off, for passwords and for emailed codes, so Google is the only way in.
 - **Done:** the live database refuses sign-ins from `localhost`. `npm run dev` uses a separate copy, the Neon branch `test`.
 - **Done:** the test accounts are deleted from the live database.
 - **Set, but not enforced by Neon yet:** only the app's own address may use the live Data API from a browser. On Dec 25, 2026 it still answered every site. Sign-in and row-level security still protect the data. Check again before launch.
-- Check that a brand-new Google account can still sign up.
+- **Done on the test copy:** a brand-new Google account can sign up. The live database has the same sign-up settings.
 - Never commit passwords or secret keys. Anything in a `VITE_` variable is public.
 
 **Your part**

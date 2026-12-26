@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest'
+import { catalog as realCatalog, programs } from '../data/programs.ts'
 import type { Catalog, Grades, Program, Rule } from '../types.ts'
 import {
+  checkProgram,
   checkRule,
   compareCalendars,
   coursesIn,
   findVersion,
+  groupOf,
   parseChoice,
   requiredCourses,
 } from './programs.ts'
@@ -113,5 +116,47 @@ describe('versions', () => {
       '2026/fall',
       '2027/spring',
     ])
+  })
+})
+
+describe('groupOf', () => {
+  it.each<[string, Rule]>([
+    ['lower', { all: ['CMPT 120', 'CMPT 105W'] }],
+    ['upper', { count: 1, of: ['CMPT 307'] }],
+    ['upper', { all: ['CMPT 225', 'CMPT 307'] }],
+    ['upper', { units: 45, minLevel: 300 }],
+    ['lower', { units: 3 }],
+    ['check', { manual: true }],
+  ])('%s: %o', (group, rule) => expect(groupOf(rule)).toBe(group))
+})
+
+describe('checkProgram', () => {
+  it.each(programs.map((p) => [p.name, p] as const))('has every requirement once: %s', (_, p) => {
+    const groups = checkProgram(p, {}, [], realCatalog)
+    const ids = groups.flatMap((g) => g.items.map((i) => i.requirement.id))
+    expect(ids.sort()).toEqual(p.requirements.map((r) => r.id).sort())
+    expect(groups.every((g) => g.met === 0 && g.share === 0)).toBe(true)
+  })
+
+  it('adds up what is met, partly done and marked by hand', () => {
+    const p = {
+      id: 'p',
+      requirements: [
+        { id: 'a', title: '', text: [], rule: { all: ['A 100', 'A 101'] } },
+        { id: 'b', title: '', text: [], rule: { count: 1, of: ['A 102'] } },
+        { id: 'c', title: '', text: [], rule: { manual: true } },
+      ],
+    } as unknown as Program
+    const [lower, check] = checkProgram(p, { 'A 100': 'B', 'A 102': 'B' }, ['p#c'], {})
+    expect(lower).toMatchObject({ id: 'lower', met: 1, share: 0.75 })
+    expect(check).toMatchObject({ id: 'check', met: 1, share: 1 })
+  })
+
+  it('is never full while a course that must be included is missing', () => {
+    const rule = { areas: 1, of: { x: ['A 300'], y: ['A 301'] }, mustInclude: ['A 301'] }
+    const p = { id: 'p', requirements: [{ id: 'a', title: '', text: [], rule }] } as unknown as Program
+    const [upper] = checkProgram(p, { 'A 300': 'B' }, [], {})
+    expect(upper.met).toBe(0)
+    expect(upper.share).toBeLessThan(1)
   })
 })

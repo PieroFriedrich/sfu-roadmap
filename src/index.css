@@ -1,30 +1,33 @@
 :root {
-  --text: #55505e;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #dcdae0;
-  --completed: #1a7f4b;
-  --available: #1d62c4;
-  --locked: #85808e;
-  --warning: #a14a00;
+  color-scheme: light dark;
+  /* SFU's reds. White text is readable on both. */
+  --accent: #cc0633;
+  --accent-dark: #a6192e;
+
+  --text: light-dark(#4b4d53, #b4b6bc);
+  --text-h: light-dark(#16171a, #f4f4f5);
+  --bg: light-dark(#fff, #141417);
+  --surface: light-dark(#f5f5f6, #202125);
+  --border: light-dark(#dcdde0, #383a40);
+  --line: light-dark(#a9abb2, #5d6068);
+  /* Used for text and thin lines, so it is lighter in dark mode. */
+  --available: light-dark(#a6192e, #ff7a94);
+  --completed: light-dark(#176c40, #56ca94);
+  --completed-bg: light-dark(#e0f3e8, #17352a);
+  --locked: light-dark(#6a6c73, #92949b);
+  --warning: light-dark(#964500, #f0a35e);
 
   font: 16px/1.5 system-ui, sans-serif;
-  color-scheme: light dark;
   color: var(--text);
   background: var(--bg);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #a9afba;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --completed: #4cc38a;
-    --available: #70a7f5;
-    --locked: #7d8290;
-    --warning: #f0a35e;
-  }
+/* Chosen with the button in src/ThemeButton.tsx. Otherwise the device decides. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 body {
@@ -47,4 +50,13 @@ select,
 button,
 input {
   font: inherit;
+}
+
+a {
+  color: var(--available);
+}
+
+:focus-visible {
+  outline: 2px solid var(--available);
+  outline-offset: 2px;
 }

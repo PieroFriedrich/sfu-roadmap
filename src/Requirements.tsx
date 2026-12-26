@@ -1,125 +1,171 @@
+import { useState } from 'react'
 import { catalog } from './data/programs.ts'
 import { GradeSelect } from './GradeSelect.tsx'
-import { checkRule, coursesIn, requirementKey } from './lib/programs.ts'
-import type { RuleStatus } from './lib/programs.ts'
-import type { Grade, Grades, Program, Rule } from './types.ts'
+import { checkRule, countsToward, coursesIn } from './lib/programs.ts'
+import type { RequirementStatus } from './lib/programs.ts'
+import type { Roadmap } from './lib/useRoadmap.ts'
+import { ProgressCard } from './ProgressCard.tsx'
+import type { Grades, Program, Rule } from './types.ts'
 
-function describe(status: RuleStatus, byHand: boolean): string {
-  if (status.met) return 'Met'
-  if (byHand) return 'Marked as met'
+const STATUS_NAMES = { completed: '✓ Completed', available: 'Available', locked: 'Locked' }
+
+function describe({ status, byHand }: RequirementStatus): string {
+  if (status.met) return '✓ Met'
+  if (byHand) return '✓ Marked as met'
   if (status.counting === 'check') return 'Check this yourself'
   const noun = status.need === 1 ? status.counting.slice(0, -1) : status.counting
-  return `${status.have} of ${status.need} ${noun}`
+  const missing = status.have >= status.need ? ', but a required course is missing' : ''
+  return `${status.have} of ${status.need} ${noun}${missing}`
 }
 
 /** Courses to list under a requirement, split into named groups where the rule has them. */
-function groupsOf(rule: Rule): [name: string, ids: string[]][] {
+function choicesFor(rule: Rule, known: string[]): [name: string, ids: string[]][] {
   if ('areas' in rule) return Object.entries(rule.of)
   if ('either' in rule) return rule.either.map((r, i) => [`Option ${i + 1}`, coursesIn(r)])
+  if ('units' in rule && !rule.of) {
+    return [['Courses that count', known.filter((id) => countsToward(rule, id))]]
+  }
   const ids = coursesIn(rule)
   return ids.length > 0 ? [['', ids]] : []
 }
 
-/** Checklist of what a program needs to graduate. */
-export function Requirements(props: {
-  program: Program
-  /** The calendar the user chose, out of those this version covers. */
-  calendar: string
-  grades: Grades
-  /** Requirements ticked off by hand, as "version id#requirement id". */
-  metByHand: string[]
-  onToggleMet: (key: string) => void
-  onGrade: (id: string, grade: Grade | undefined) => void
-  /** Whether a course's prerequisites are known, so it can be put in order. */
-  canPlan: (id: string) => boolean
-  isPlanned: (id: string) => boolean
-  onTogglePlanned: (id: string) => void
-}) {
-  const { program, grades } = props
-  const items = program.requirements.map((requirement) => {
-    const key = requirementKey(program, requirement.id)
-    const status = checkRule(requirement.rule, grades, catalog)
-    const byHand = props.metByHand.includes(key)
-    return { requirement, key, status, byHand, met: status.met || byHand }
-  })
+/** A course that counts toward a requirement, with its grade and whether you plan to take it. */
+function Choice({ id, roadmap }: { id: string; roadmap: Roadmap }) {
+  const course = roadmap.courses.find((c) => c.id === id)
+  const status = course && roadmap.statusOf(course)
+  return (
+    <li className="option">
+      <span className="name">
+        {id}: {catalog[id]?.title}
+      </span>
+      {status && <span className={`tag ${status}`}>{STATUS_NAMES[status]}</span>}
+      <GradeSelect id={id} grade={roadmap.grades[id]} onChange={roadmap.setGrade} />
+      {!course && <span className="note">No recent SFU outline</span>}
+      {course && status !== 'completed' && (
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={roadmap.isPlanned(id)}
+            onChange={() => roadmap.togglePlanned(id)}
+          />
+          Plan to take
+        </label>
+      )}
+    </li>
+  )
+}
+
+function Item(props: { item: RequirementStatus; roadmap: Roadmap; ifPlanned: Grades }) {
+  const { item, roadmap } = props
+  const { requirement, key, status, byHand, met } = item
+  const known = roadmap.courses.map((c) => c.id)
+  const later = checkRule(requirement.rule, props.ifPlanned, catalog)
+  const planned = !met && later.need === status.need ? Math.min(later.have, later.need) : 0
+  const percent = (share: number) => `${Math.round(share * 100)}%`
 
   return (
-    <section>
-      <h2>
-        Requirements ({items.filter((i) => i.met).length} of {items.length} met)
-      </h2>
-      {program.note && <p>{program.note}</p>}
-      <p className="note">
-        This is a planning aid. SFU decides whether you can graduate, so check with an advisor. From
-        the{' '}
-        <a
-          href={`https://www.sfu.ca/students/calendar/${props.calendar}/programs/${program.path}.html`}
-          target="_blank"
-          rel="noreferrer"
-        >
-          SFU calendar
-        </a>
-        .
-      </p>
+    <li>
+      <details>
+        <summary>
+          <span className="name">{requirement.title}</span>
+          <span className={met ? 'met' : undefined}>
+            {describe(item)}
+            {planned > status.have && `, ${planned} with your plan`}
+          </span>
+          {status.counting !== 'check' && (
+            <span className="bar" aria-hidden="true">
+              <span className="planned" style={{ width: percent(planned / status.need) }} />
+              <span className="done" style={{ width: percent(item.share) }} />
+            </span>
+          )}
+        </summary>
+        <blockquote>
+          {requirement.text.map((line) => (
+            <p key={line}>{line.replace(/^#+ /, '')}</p>
+          ))}
+        </blockquote>
 
-      <ul className="requirements">
-        {items.map(({ requirement, key, status, byHand, met }) => (
-          <li key={key}>
-            <details>
-              <summary>
-                <span className="name">{requirement.title}</span>
-                <span className={met ? 'status met' : 'status'}>{describe(status, byHand)}</span>
-              </summary>
-              <blockquote>
-                {requirement.text.map((line) => (
-                  <p key={line}>{line.replace(/^#+ /, '')}</p>
-                ))}
-              </blockquote>
-
-              {groupsOf(requirement.rule).map(([name, ids]) => (
-                <div key={name}>
-                  {name && <h3>{name}</h3>}
-                  <ul>
-                    {ids.map((id) => (
-                      <li key={id} className="option">
-                        <span className="name">
-                          {id}: {catalog[id]?.title}
-                        </span>
-                        <GradeSelect id={id} grade={grades[id]} onChange={props.onGrade} />
-                        {props.canPlan(id) ? (
-                          <label className="check">
-                            <input
-                              type="checkbox"
-                              checked={props.isPlanned(id)}
-                              onChange={() => props.onTogglePlanned(id)}
-                            />
-                            Plan to take
-                          </label>
-                        ) : (
-                          <span className="note">No recent SFU outline</span>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+        {choicesFor(requirement.rule, known).map(([name, ids]) => (
+          <div key={name}>
+            {name && <h3>{name}</h3>}
+            <ul>
+              {ids.map((id) => (
+                <Choice key={id} id={id} roadmap={roadmap} />
               ))}
-
-              {!status.met && (
-                <label className="check">
-                  <input
-                    type="checkbox"
-                    checked={byHand}
-                    onChange={() => props.onToggleMet(key)}
-                  />
-                  {status.counting === 'check'
-                    ? 'I have met this'
-                    : 'Met another way, such as transfer credit or an approved substitution'}
-                </label>
-              )}
-            </details>
-          </li>
+            </ul>
+          </div>
         ))}
-      </ul>
-    </section>
+
+        {!status.met && (
+          <label className="check">
+            <input type="checkbox" checked={byHand} onChange={() => roadmap.toggleMet(key)} />
+            {status.counting === 'check'
+              ? 'I have met this'
+              : 'Met another way, such as transfer credit or an approved substitution'}
+          </label>
+        )}
+      </details>
+    </li>
+  )
+}
+
+/** What a program needs to graduate. Give this the program's id as `key`. */
+export function Requirements({ program, roadmap }: { program: Program; roadmap: Roadmap }) {
+  const groups = roadmap.groups ?? []
+  // Met ones go last, but only when you open this, so nothing moves away while you're using it.
+  const [last] = useState(
+    () => new Set(groups.flatMap((g) => g.items.filter((i) => i.met).map((i) => i.key))),
+  )
+  const planned = roadmap.courses.filter(
+    (c) => roadmap.isPlanned(c.id) && roadmap.statusOf(c) !== 'completed',
+  )
+  const ifPlanned: Grades = {
+    ...roadmap.grades,
+    ...Object.fromEntries(planned.map((c) => [c.id, 'A' as const])),
+  }
+
+  return (
+    <>
+      <div className="summary">
+        <ProgressCard groups={groups} />
+        <div className="note">
+          {program.note && <p>{program.note}</p>}
+          <p>
+            This is a planning aid. SFU decides whether you can graduate, so check with an advisor.
+            From the{' '}
+            <a
+              href={`https://www.sfu.ca/students/calendar/${roadmap.choice?.calendar}/programs/${program.path}.html`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              SFU calendar
+            </a>
+            .
+          </p>
+        </div>
+      </div>
+
+      {groups.map((group) => (
+        <section key={group.id}>
+          <h2>
+            {group.name}{' '}
+            <span className="count">
+              {group.met} of {group.items.length} met
+            </span>
+          </h2>
+          {group.id === 'check' && (
+            <p className="note">The app can't check these, so tick them off yourself.</p>
+          )}
+          <ul className="requirements">
+            {[
+              ...group.items.filter((i) => !last.has(i.key)),
+              ...group.items.filter((i) => last.has(i.key)),
+            ].map((item) => (
+              <Item key={item.key} item={item} roadmap={roadmap} ifPlanned={ifPlanned} />
+            ))}
+          </ul>
+        </section>
+      ))}
+    </>
   )
 }

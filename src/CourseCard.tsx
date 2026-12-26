@@ -1,5 +1,5 @@
 import { GradeSelect } from './GradeSelect.tsx'
-import { isLowerDivision } from './lib/programs.ts'
+import { PrereqText } from './PrereqText.tsx'
 import type { Course, Grade, Status } from './types.ts'
 
 /** A course's facts, with controls for its grade and whether it is planned. */
@@ -18,23 +18,7 @@ export function CourseCard(props: {
       <p className="title">
         {course.title} · {course.units} units
       </p>
-      <p className="prereq">
-        {course.prereqText || 'SFU states no prerequisites.'}
-        {!course.prereqText && !isLowerDivision(course.id) && (
-          <>
-            {' '}
-            It may still expect some, so check the{' '}
-            <a
-              href={`https://www.sfu.ca/outlines.html?${course.source}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              outline
-            </a>
-            .
-          </>
-        )}
-      </p>
+      <PrereqText course={course} />
       <div className="controls">
         <GradeSelect id={course.id} grade={props.grade} onChange={props.onGrade} />
         {status !== 'completed' && (

@@ -1,10 +1,350 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+/* The roadmap fills the screen, so only the graph moves. */
+.app.full {
+  height: 100dvh;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 24px;
+  padding: 8px 20px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  font-size: 18px;
+  color: var(--text-h);
+}
+
+nav {
+  display: flex;
+  gap: 4px;
+}
+
+nav a {
+  padding: 6px 12px;
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+nav a:hover {
+  background: var(--surface);
+}
+
+nav a[aria-current] {
+  color: #fff;
+  background: var(--accent);
+}
+
+.header-end {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
 main {
+  box-sizing: border-box;
+  width: 100%;
   max-width: 960px;
   margin: 0 auto;
-  padding: 32px 20px 64px;
+  padding: 32px 20px 48px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 32px;
+  align-content: start;
+  gap: 24px;
+  flex: 1;
+}
+
+.full main {
+  display: flex;
+  max-width: none;
+  min-height: 0;
+  padding: 0;
+}
+
+footer {
+  padding: 6px 20px;
+  font-size: 13px;
+  border-top: 1px solid var(--border);
+}
+
+h1 {
+  font-size: 26px;
+}
+
+button,
+select,
+input[type='search'] {
+  padding: 5px 12px;
+  color: var(--text-h);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover:not(:disabled, .box, .link) {
+  background: var(--border);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.quiet {
+  background: none;
+  border-color: transparent;
+}
+
+.link {
+  padding: 0;
+  color: var(--available);
+  background: none;
+  border: none;
+  text-decoration: underline;
+}
+
+input[type='checkbox'] {
+  flex: none;
+  accent-color: var(--accent);
+}
+
+#account-menu {
+  box-sizing: border-box;
+  inset: 56px 12px auto auto;
+  width: min(400px, calc(100vw - 24px));
+  max-height: calc(100dvh - 72px);
+  overflow: auto;
+  padding: 20px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgb(0 0 0 / 25%);
+}
+
+#account-menu:popover-open {
+  display: grid;
+  gap: 24px;
+}
+
+.notices:has(> :not(p:empty)) {
+  display: grid;
+  gap: 8px;
+  max-height: 50dvh;
+  overflow: auto;
+  padding: 12px 20px;
+}
+
+.roadmap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.graph-area {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+}
+
+.loading {
+  padding: 20px;
+}
+
+/* CourseGraph.tsx leaves room for this card. Change both together. */
+.panel {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  box-sizing: border-box;
+  width: 332px;
+  max-height: calc(100% - 40px);
+  overflow: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+}
+
+.panel button,
+.panel select {
+  background: var(--bg);
+}
+
+.panel .link,
+.panel .quiet {
+  background: none;
+}
+
+.panel h3 {
+  font-size: 15px;
+  margin-top: 4px;
+}
+
+.panel-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.panel-top .quiet {
+  margin-left: auto;
+}
+
+.tag {
+  padding: 1px 10px;
+  font-size: 13px;
+  color: var(--status);
+  border: 1px solid var(--status);
+  border-radius: 99px;
+}
+
+.needs {
+  display: grid;
+  gap: 4px;
+  margin: 4px 0 4px 6px;
+  padding-left: 12px;
+  border-left: 2px solid var(--border);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.legend {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+
+summary {
+  cursor: pointer;
+}
+
+/* Read by screen readers only. */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+details:not([open]) {
+  gap: 0;
+}
+
+.program-card .check:has(select) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
+@media (min-width: 1200px) {
+  .behind {
+    display: none;
+  }
+}
+
+/* Your program becomes a strip above the graph, and course details a sheet at the bottom. */
+@media (max-width: 1199px) {
+  .roadmap {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel {
+    z-index: 5;
+    inset: auto 0 0;
+    width: auto;
+    max-height: 60%;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .program-card {
+    position: static;
+    order: -1;
+    max-height: none;
+    padding: 10px 20px;
+    border-width: 0 0 1px;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .program-card section {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+
+  .program-card .check:has(select) {
+    flex-direction: row;
+    align-items: center;
+    max-width: 100%;
+  }
+
+  .program-card:has(.progress) {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 20px;
+  }
+
+  .program-card .progress {
+    grid-row: span 2;
+  }
+
+  .program-card .circle {
+    width: 84px;
+  }
+
+  .program-card .progress > div,
+
+  .program-card dl,
+  .program-card h2,
+  .program-card .note {
+    display: none;
+  }
+}
+
+@media (max-width: 699px) {
+  header {
+    padding: 8px 12px;
+  }
+
+  nav {
+    order: 1;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  nav a {
+    padding: 6px 8px;
+    font-size: 14px;
+  }
 }
 
 section,
@@ -33,10 +373,6 @@ ol {
 
 .cards > li {
   display: grid;
-}
-
-button[aria-pressed='true'] {
-  font-weight: 600;
 }
 
 .card {
@@ -71,7 +407,6 @@ button[aria-pressed='true'] {
 .account {
   display: grid;
   gap: 4px;
-  margin-top: 12px;
 }
 
 .choice {
@@ -120,21 +455,109 @@ button[aria-pressed='true'] {
   margin-top: 12px;
 }
 
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.progress > div {
+  flex: 1;
+}
+
+.circle {
+  flex: none;
+  width: 124px;
+}
+
+.circle circle {
+  fill: none;
+  stroke-width: 7;
+}
+
+.circle .track {
+  stroke: var(--border);
+}
+
+.circle .fill {
+  stroke: var(--completed);
+}
+
+.circle text {
+  text-anchor: middle;
+  font-size: 13px;
+  fill: var(--text);
+}
+
+.circle .number {
+  font-size: 34px;
+  font-weight: 700;
+  fill: var(--text-h);
+}
+
+dl {
+  display: grid;
+  gap: 2px;
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+
+dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+dd {
+  margin: 0;
+  color: var(--text-h);
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 32px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.summary .progress {
+  flex: 0 1 320px;
+}
+
+.summary > .note {
+  flex: 1 1 280px;
+  display: grid;
+  gap: 8px;
+}
+
+.count {
+  margin-left: 8px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text);
+}
+
 .requirements {
-  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
 }
 
 .requirements > li {
-  border-bottom: 1px solid var(--border);
+  border: 1px solid var(--border);
+  border-radius: 8px;
 }
 
 .requirements summary {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 4px 16px;
-  padding: 10px 0;
-  cursor: pointer;
+  gap: 4px 12px;
+  padding: 12px 16px;
 }
 
 .requirements summary::before {
@@ -145,8 +568,37 @@ button[aria-pressed='true'] {
   content: '▾';
 }
 
+.requirements details > :not(summary) {
+  margin: 12px 16px 0;
+}
+
 .requirements details[open] {
   padding-bottom: 16px;
+}
+
+/* Done so far, over what your plan would add. */
+.bar {
+  position: relative;
+  flex: 1 0 100%;
+  height: 6px;
+  margin-top: 4px;
+  overflow: hidden;
+  background: var(--border);
+  border-radius: 99px;
+}
+
+.bar span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 99px;
+}
+
+.bar .planned {
+  background: var(--line);
+}
+
+.bar .done {
+  background: var(--completed);
 }
 
 .requirements h3 {
@@ -158,10 +610,6 @@ button[aria-pressed='true'] {
   flex: 1;
   min-width: 200px;
   color: var(--text-h);
-}
-
-main a {
-  color: var(--available);
 }
 
 .met {

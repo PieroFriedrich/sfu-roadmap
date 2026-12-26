@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { courses } from '../data/courses.ts'
 import { programs } from '../data/programs.ts'
 import type { Course, Grades, Prereq } from '../types.ts'
-import { buildGraph, coursesToShow, unmetOthers } from './graph.ts'
+import { buildGraph, coursesToShow, simplify, unmetOthers } from './graph.ts'
 import { requirementKey, requiredCourses } from './programs.ts'
 
 const program = programs.find((p) => p.path.startsWith('computing-science/major/'))!
@@ -89,6 +89,43 @@ describe('buildGraph', () => {
       'A 1': true,
       'B 1': false,
     })
+  })
+})
+
+describe('simplify', () => {
+  const arrow = (from: string, to: string) => ({ from, to, required: true })
+
+  it('leaves out an arrow when others already lead there', () => {
+    const [ab, bc, ac] = [arrow('A', 'B'), arrow('B', 'C'), arrow('A', 'C')]
+    expect(simplify([ac, ab, bc])).toEqual([ab, bc])
+  })
+
+  it('keeps separate ways to the same course', () => {
+    const arrows = [arrow('A', 'C'), arrow('B', 'C')]
+    expect(simplify(arrows)).toEqual(arrows)
+  })
+
+  it('keeps a way around when courses lead to each other', () => {
+    const kept = simplify([arrow('A', 'B'), arrow('B', 'A'), arrow('A', 'C'), arrow('B', 'C')])
+    expect(kept.some((a) => a.to === 'C')).toBe(true)
+  })
+
+  it('connects every course of each program to the same courses as before', () => {
+    const reach = (arrows: { from: string; to: string }[], id: string) => {
+      const found = new Set([id])
+      for (const x of found) for (const a of arrows) if (a.from === x) found.add(a.to)
+      return [...found].sort()
+    }
+    for (const p of programs) {
+      const required = requiredCourses(p, [])
+      const shown = coursesToShow(courses, {
+        program: p, grades: {}, metByHand: [], isPlanned: (id) => required.has(id),
+      })
+      const { arrows } = buildGraph(shown)
+      const kept = simplify(arrows)
+      expect(kept.length).toBeLessThan(arrows.length)
+      for (const { id } of shown) expect(reach(kept, id)).toEqual(reach(arrows, id))
+    }
   })
 })
 

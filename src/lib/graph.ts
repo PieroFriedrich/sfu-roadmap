@@ -76,6 +76,26 @@ export function buildGraph(courses: Course[]): CourseGraph {
   return { courses, arrows }
 }
 
+/**
+ * Leaves out arrows that other arrows already lead to: with A to B and B to C, A to C adds nothing
+ * to the picture. Everything stays connected to the same courses.
+ */
+export function simplify(arrows: Arrow[]): Arrow[] {
+  let kept = arrows
+  for (const arrow of arrows) {
+    const rest = kept.filter((a) => a !== arrow)
+    if (leadsTo(arrow.from, arrow.to, rest)) kept = rest
+  }
+  return kept
+}
+
+function leadsTo(from: string, to: string, arrows: Arrow[]): boolean {
+  const reached = new Set([from])
+  // A Set also visits what is added while going through it.
+  for (const id of reached) for (const a of arrows) if (a.from === id) reached.add(a.to)
+  return reached.has(to)
+}
+
 /** Non-course requirements you haven't ticked off, such as "One W course". */
 export function unmetOthers(course: Course, otherMet: ReadonlySet<string>): string[] {
   return listRequirements(course.prereq).others.filter((o) => !otherMet.has(o))

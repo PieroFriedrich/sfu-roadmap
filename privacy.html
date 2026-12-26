@@ -9,6 +9,13 @@
   <title>Privacy · SFU Roadmap</title>
   <link rel="stylesheet" href="/src/index.css" />
   <link rel="stylesheet" href="/src/privacy.css" />
+  <script>
+    // Sets the chosen colours before anything is drawn. src/ThemeButton.tsx saves the choice.
+    try {
+      const theme = localStorage.getItem('sfu-roadmap-theme')
+      if (theme) document.documentElement.dataset.theme = theme
+    } catch {}
+  </script>
 </head>
 
 <body>
@@ -70,13 +77,13 @@
 
     <h2>Cookies and browser storage</h2>
     <p>
-      We use browser storage to remember your progress, and cookies or similar storage to keep you
+      We use browser storage to remember your progress and choice of colours, and cookies or similar storage to keep you
       signed in.
     </p>
 
     <h2>How to get a copy or delete it</h2>
     <ul>
-      <li><strong>Get a copy:</strong> use Export, under Backup at the bottom of the roadmap.</li>
+      <li><strong>Get a copy:</strong> open the menu at the top right of the roadmap and use Export.</li>
       <li>
         <strong>Delete your account:</strong> sign in and choose "Delete my account". This removes
         your account, saved progress and sign-in records from the database right away. Neon's
@@ -93,6 +100,7 @@
     <p>If this page changes, the date at the top changes too.</p>
     <p>Questions about your data? Write to <strong>friedrichpiero@gmail.com</strong>.</p>
   </main>
+  <footer>Not affiliated with SFU</footer>
 </body>
 
 </html>

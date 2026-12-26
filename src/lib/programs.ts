@@ -1,4 +1,4 @@
-import type { Catalog, Grades, Program, Rule } from '../types.ts'
+import type { Catalog, Grades, Program, Requirement, Rule } from '../types.ts'
 import { meetsGrade } from './prereqs.ts'
 
 export type RuleStatus = {
@@ -15,6 +15,19 @@ export const levelOf = (id: string) => parseInt(id.split(' ')[1])
 /** 100 and 200-level courses, which SFU calls lower division. */
 export const isLowerDivision = (id: string) => levelOf(id) < 300
 
+type UnitsRule = Extract<Rule, { units: number }>
+
+/** Whether a course passes every filter of a rule that counts units. */
+export function countsToward(rule: UnitsRule, id: string): boolean {
+  const [subject] = id.split(' ')
+  return (
+    (rule.minLevel === undefined || levelOf(id) >= rule.minLevel) &&
+    (rule.subjects?.includes(subject) ?? true) &&
+    (rule.of?.includes(id) ?? true) &&
+    !rule.exclude?.includes(id)
+  )
+}
+
 /** How far the grades earned so far go toward a rule. */
 export function checkRule(rule: Rule, grades: Grades, catalog: Catalog): RuleStatus {
   const passed = (id: string) => meetsGrade(grades[id], null)
@@ -28,18 +41,8 @@ export function checkRule(rule: Rule, grades: Grades, catalog: Catalog): RuleSta
     return { met: have >= rule.count, have, need: rule.count, counting: 'courses' }
   }
   if ('units' in rule) {
-    const counts = (id: string) => {
-      const [subject] = id.split(' ')
-      return (
-        passed(id) &&
-        (rule.minLevel === undefined || levelOf(id) >= rule.minLevel) &&
-        (rule.subjects?.includes(subject) ?? true) &&
-        (rule.of?.includes(id) ?? true) &&
-        !rule.exclude?.includes(id)
-      )
-    }
     const have = Object.keys(grades)
-      .filter(counts)
+      .filter((id) => passed(id) && countsToward(rule, id))
       .reduce((sum, id) => sum + (catalog[id]?.units ?? 0), 0)
     return { met: have >= rule.units, have, need: rule.units, counting: 'units' }
   }
@@ -70,6 +73,73 @@ export function coursesIn(rule: Rule): string[] {
 /** How a requirement marked as met by hand is saved. */
 export function requirementKey(program: Program, requirementId: string): string {
   return `${program.id}#${requirementId}`
+}
+
+export const GROUPS = {
+  lower: 'Lower division',
+  upper: 'Upper division',
+  check: 'Check yourself',
+}
+export type GroupId = keyof typeof GROUPS
+
+/** Which part of a program a rule belongs to. Mixed rules count as upper division. */
+export function groupOf(rule: Rule): GroupId {
+  if ('manual' in rule) return 'check'
+  const courses = coursesIn(rule)
+  const isLower =
+    courses.length > 0
+      ? courses.every(isLowerDivision)
+      : 'units' in rule && (rule.minLevel ?? 0) < 300
+  return isLower ? 'lower' : 'upper'
+}
+
+export type RequirementStatus = {
+  requirement: Requirement
+  /** How it is saved when marked as met by hand. */
+  key: string
+  status: RuleStatus
+  byHand: boolean
+  met: boolean
+  /** From 0 to 1. Only a met requirement reaches 1. */
+  share: number
+}
+
+export type GroupStatus = {
+  id: GroupId
+  name: string
+  items: RequirementStatus[]
+  met: number
+  /** From 0 to 1, including requirements that are partly done. */
+  share: number
+}
+
+/** Where you stand on every requirement of a program, in groups. Empty groups are left out. */
+export function checkProgram(
+  program: Program,
+  grades: Grades,
+  metByHand: string[],
+  catalog: Catalog,
+): GroupStatus[] {
+  const items = program.requirements.map((requirement): RequirementStatus => {
+    const key = requirementKey(program, requirement.id)
+    const status = checkRule(requirement.rule, grades, catalog)
+    const byHand = metByHand.includes(key)
+    const met = status.met || byHand
+    // Enough courses can still miss one that must be included.
+    return { requirement, key, status, byHand, met, share: met ? 1 : Math.min(0.95, status.have / status.need) }
+  })
+  return (Object.keys(GROUPS) as GroupId[])
+    .map((id) => {
+      const own = items.filter((i) => groupOf(i.requirement.rule) === id)
+      return {
+        id,
+        name: GROUPS[id],
+        items: own,
+        met: own.filter((i) => i.met).length,
+        share: own.reduce((sum, i) => sum + i.share, 0) / own.length,
+      }
+    })
+    .filter((group) => group.items.length > 0)
 }
 
 /**

@@ -47,9 +47,19 @@ function Option(props: {
   )
 }
 
-/** Shows whether progress is saved to the account, and asks when only you can decide. */
-export function AccountSync({ sync }: { sync: Sync }) {
-  const { status, conflict, offer } = useSyncExternalStore(sync.subscribe, sync.get)
+/** Whether progress is saved to the account. */
+export function SyncStatus({ sync }: { sync: Sync }) {
+  const { status } = useSyncExternalStore(sync.subscribe, sync.get)
+  return (
+    <p className="note" role="status">
+      {STATUS[status]}
+    </p>
+  )
+}
+
+/** Asks which progress to keep, when only you can decide. */
+export function SyncQuestion({ sync }: { sync: Sync }) {
+  const { conflict, offer } = useSyncExternalStore(sync.subscribe, sync.get)
   const [progress] = useProgress()
 
   if (conflict) {
@@ -128,9 +138,5 @@ export function AccountSync({ sync }: { sync: Sync }) {
     )
   }
 
-  return (
-    <p className="note" role="status">
-      {STATUS[status]}
-    </p>
-  )
+  return null
 }

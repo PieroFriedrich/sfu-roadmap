@@ -19,12 +19,14 @@ function isMet(
   return courseMet(prereq)
 }
 
+/** Whether the grades earned so far meet a requirement, or one part of it. */
+export function isEarned(prereq: Prereq, grades: Grades, otherMet: ReadonlySet<string>): boolean {
+  return isMet(prereq, (r) => meetsGrade(grades[r.course], r.minGrade), otherMet)
+}
+
 /** Whether the grades earned so far let you take a course now. */
 export function isUnlocked(course: Course, grades: Grades, otherMet: ReadonlySet<string>): boolean {
-  return (
-    course.prereq === null ||
-    isMet(course.prereq, (r) => meetsGrade(grades[r.course], r.minGrade), otherMet)
-  )
+  return course.prereq === null || isEarned(course.prereq, grades, otherMet)
 }
 
 export type TermPlan = {
