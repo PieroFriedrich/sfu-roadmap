@@ -57,6 +57,7 @@ describe('store', () => {
         writes++
         items.set(key, value)
       },
+      removeItem: (key: string) => void items.delete(key),
       writes: () => writes,
     }
   }

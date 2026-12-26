@@ -3,7 +3,7 @@
 ## Context
 You applied to SFU for Computing Science and want an app that puts your courses in a valid order. The real goal is learning Claude Code's rules, skills and agents. **Claude writes the app code. You write `CLAUDE.md`, the rule, the skill and the agent, and Claude reviews them.**
 
-**Progress:** Steps 1 to 7 and Step 9, the graph and the hook, are done. Next is Step 8, accounts, starting with stage 1.
+**Progress:** Steps 1 to 7 and Step 9, the graph and the hook, are done. In Step 8, accounts, stages 1 to 3 are built. Next is trying accounts on the live site, then stage 4.
 
 ## The three concepts
 
@@ -219,7 +219,9 @@ Nobody has to sign up. It's for you now, and possibly for employers and other st
 **Before sharing the link**
 - Replace Neon's shared Google key, which is only for development, with your own.
 - Turn off email and password sign-up, which Neon switches on by default, once the two-account test is done.
-- Turn off sign-in from `localhost` for the live database, and use a separate database branch for development.
+- Turn off sign-in from `localhost` for the live database. `npm run dev` already uses a separate copy, the Neon branch `test`.
+- Allow only the app's own address to use the live Data API from a browser.
+- Delete the test accounts, which end in `@example.com`.
 - Never commit passwords or secret keys. Anything in a `VITE_` variable is public.
 
 **Your part**

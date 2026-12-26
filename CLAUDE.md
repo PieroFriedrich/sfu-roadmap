@@ -3,7 +3,7 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Purpose
-A React + TypeScript (Vite) app that shows which SFU courses can be taken next, suggests a term-by-term order, and tracks what a chosen program still requires. It is also a project for learning Claude Code: the user writes `CLAUDE.md` and everything in `.claude/` (rules, skills, agents), and Claude reviews those files rather than writing them unless asked. Claude writes the app code. `PLAN.md` holds the steps and current progress.
+A React + TypeScript (Vite) app that shows which SFU courses can be taken next, suggests a term-by-term order, and tracks what a chosen program still requires. Signing in is optional and saves progress to an account. It is also a project for learning Claude Code: the user writes `CLAUDE.md` and everything in `.claude/` (rules, skills, agents), and Claude reviews those files rather than writing them unless asked. Claude writes the app code. `PLAN.md` holds the steps and current progress.
 
 ## Commands
 ```bash
@@ -26,4 +26,8 @@ Course data flows one way: SFU API → `scripts/fetch-course.mjs` → `src/data/
 - **`src/lib/prereqs.ts` is pure logic** with no React or storage. `Prereq` (in `src/types.ts`) is a recursive tree, and `isUnlocked` and `planTerms` share one evaluator, `isMet`.
 - **The graph is derived from `prereq`.** `src/lib/graph.ts` decides which courses and arrows to draw, and hides options outside the chosen program. `src/CourseGraph.tsx` lays them out and is loaded only when shown, so don't import it or its libraries from other files.
 - **JSON data is cast, not type-checked.** `src/data/courses.test.ts` and `programs.test.ts` validate its real shape, so update them whenever the matching types change.
-- **Progress is stored in localStorage** by `src/lib/progress.ts`: grades, the chosen program, requirements ticked off by hand, and planning choices. Course status is always derived, never stored.
+- **Progress is kept in localStorage first** by `src/lib/progress.ts`: grades, the chosen program, requirements ticked off by hand, and planning choices. Course status is always derived, never stored. Accounts are optional, and an account's progress has its own keys, never mixed with the browser's own.
+- **`src/lib/sync.ts` keeps an account's progress the same in the browser and the database.** It has no network or React code, so test changes there. It must never replace changes silently: a conflict is the user's choice. `src/lib/account.ts` runs it, and `src/lib/neon.ts` is the only file that talks to Neon.
+- **`npm run dev` uses the Neon branch `test`; builds, including `npm run preview`, use the live database.** Structure changes go in `db/` and are tried on `test` first.
+- **Row-level security is the only thing protecting people's progress**, because the browser talks to the database directly.
+- **The live site is on Vercel**, which deploys every push to `master`.

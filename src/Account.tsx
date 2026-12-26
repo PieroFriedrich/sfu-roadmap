@@ -1,13 +1,25 @@
-import { useState } from 'react'
-import { auth } from './lib/auth.ts'
+import { useEffect, useState } from 'react'
+import { AccountSync } from './AccountSync.tsx'
+import { leave, signedIn, signedOut, useSync } from './lib/account.ts'
+import { auth, deleteAccount } from './lib/neon.ts'
+import { useAccountId } from './lib/progress.ts'
 
-/** Signs in and out. Loaded only after the rest of the app, because it brings the sign-in library. */
+/** Signing in and out. Loaded only after the rest of the app, because it brings Neon's library. */
 export default function Account() {
   const { data, isPending, error } = auth.useSession()
+  const userId = data?.user.id
+  const accountId = useAccountId()
+  const sync = useSync()
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState(() =>
     new URLSearchParams(window.location.search).has('error') ? "Signing in wasn't completed." : '',
   )
+
+  useEffect(() => {
+    if (userId) signedIn(userId)
+    // After an error, nobody knows whether you're signed in, so everything stays as it was.
+    else if (!isPending && !error) signedOut()
+  }, [userId, isPending, error])
 
   async function run(action: () => Promise<unknown>, failure: string) {
     setBusy(true)
@@ -31,13 +43,33 @@ export default function Account() {
       "Couldn't start signing in. Please try again.",
     )
 
-  const signOut = () => run(() => auth.signOut(), "Couldn't sign out. Please try again.")
+  const signOut = () =>
+    run(async () => {
+      await sync?.sync()
+      const warning = "Some changes aren't in your account yet and will be lost. Sign out anyway?"
+      if (sync?.hasUnsaved() && !confirm(warning)) return
+      await auth.signOut()
+      leave()
+    }, "Couldn't sign out. Please check your connection and try again.")
 
-  if (isPending) return <p className="note">Checking whether you're signed in…</p>
+  const removeAccount = () => {
+    const warning =
+      'Delete your account and the progress saved in it, on every device? This cannot be undone. Export a copy first if you want to keep it.'
+    if (!confirm(warning)) return
+    void run(async () => {
+      await deleteAccount()
+      leave()
+      // The account is gone, so this only clears what the browser remembers about it.
+      await auth.signOut().catch(() => {})
+      setMessage('Your account was deleted.')
+    }, "Couldn't delete your account. Please try again.")
+  }
 
-  return (
-    <div className="account">
-      {data ? (
+  if (isPending && !accountId) return <p className="note">Checking whether you're signed in…</p>
+
+  if (data) {
+    return (
+      <div className="account">
         <div className="controls">
           <span>
             Signed in as <strong>{data.user.name || data.user.email}</strong>
@@ -45,19 +77,58 @@ export default function Account() {
           <button type="button" disabled={busy} onClick={signOut}>
             Sign out
           </button>
-        </div>
-      ) : (
-        <div className="controls">
-          <button type="button" disabled={busy} onClick={signIn}>
-            Sign in with Google
+          <button type="button" disabled={busy} onClick={removeAccount}>
+            Delete my account
           </button>
         </div>
-      )}
-      <p className="note">
-        {data
-          ? 'This is a test of signing in. Your progress is still saved only in this browser.'
-          : 'Optional. Everything works without an account.'}
+        {sync && <AccountSync sync={sync} />}
+        <p role="status">{message}</p>
+      </div>
+    )
+  }
+
+  if (accountId && (isPending || error)) {
+    return (
+      <p className="note" role="status">
+        {isPending
+          ? "Checking whether you're signed in…"
+          : "Can't reach your account right now. Changes are kept in this browser and saved when it's back."}
       </p>
+    )
+  }
+
+  return (
+    <div className="account">
+      <div className="controls">
+        <button type="button" disabled={busy} onClick={signIn}>
+          Sign in with Google
+        </button>
+        {accountId && (
+          <button
+            type="button"
+            onClick={() => {
+              if (confirm("Delete the changes that aren't in your account yet?")) leave()
+            }}
+          >
+            Discard changes
+          </button>
+        )}
+      </div>
+      {accountId ? (
+        <p className="warning">
+          You've been signed out, and some changes aren't in your account yet. Sign in again to save
+          them.
+        </p>
+      ) : (
+        <details className="note">
+          <summary>Optional: use your progress on any device</summary>
+          <p>
+            Everything works without an account. If you sign in, we store your name, email and
+            profile picture from Google, your sign-ins (with IP address and browser type), and the
+            progress you enter here. You can delete all of it at any time.
+          </p>
+        </details>
+      )}
       <p role="status">
         {message || (error ? "Couldn't check whether you're signed in. The app still works." : '')}
       </p>

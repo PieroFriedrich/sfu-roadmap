@@ -74,6 +74,26 @@ button[aria-pressed='true'] {
   margin-top: 12px;
 }
 
+.choice {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--warning);
+  border-radius: 8px;
+}
+
+.choice ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 16px;
+}
+
+.choice li {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
 .controls {
   display: flex;
   flex-wrap: wrap;

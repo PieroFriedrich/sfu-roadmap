@@ -3,7 +3,8 @@ import { GRADES } from '../types.ts'
 import type { Grade, Grades } from '../types.ts'
 
 const KEY = 'sfu-roadmap-progress'
-const UNREADABLE_KEY = `${KEY}-unreadable`
+/** Holds the id of the account whose progress this browser is showing, if any. */
+const ACCOUNT_KEY = `${KEY}-account`
 
 export type Progress = {
   grades: Grades
@@ -20,7 +21,7 @@ export type Progress = {
   maxPerTerm: number
 }
 
-const EMPTY: Progress = {
+export const EMPTY: Progress = {
   grades: {},
   otherMet: [],
   excluded: [],
@@ -34,7 +35,7 @@ const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((v) => typeof v === 'string') : []
 
 /** Builds progress from untrusted data, dropping anything missing or damaged. */
-function clean(saved: Record<string, unknown>): Progress {
+export function clean(saved: Record<string, unknown>): Progress {
   const grades = Object.entries(saved.grades ?? {}).filter(([, g]) => GRADES.includes(g as Grade))
   const max = saved.maxPerTerm as number
   return {
@@ -47,6 +48,18 @@ function clean(saved: Record<string, unknown>): Progress {
     maxPerTerm: Number.isInteger(max) && max >= 1 && max <= 6 ? max : EMPTY.maxPerTerm,
   }
 }
+
+/** The same text for the same progress, whatever order things were added in. */
+function canonical({ grades, ...rest }: Progress): string {
+  const sorted = Object.entries(rest).map(([k, v]) => [k, Array.isArray(v) ? [...v].sort() : v])
+  const earned = Object.entries(grades).filter(([, g]) => g !== undefined)
+  return JSON.stringify([sorted.sort(), earned.sort()])
+}
+
+export const sameProgress = (a: Progress, b: Progress) => canonical(a) === canonical(b)
+
+/** True if nothing worth keeping was entered. The number of courses per term doesn't count. */
+export const isEmpty = (p: Progress) => sameProgress(p, { ...EMPTY, maxPerTerm: p.maxPerTerm })
 
 const BACKUP_APP = 'sfu-roadmap'
 const BACKUP_VERSION = 1
@@ -80,11 +93,14 @@ export function fromBackup(text: string): Progress {
 
 type Update = Progress | ((current: Progress) => Progress)
 
+export type SafeStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
+export type Store = ReturnType<typeof createStore>
+
 /**
  * Progress kept in storage that other tabs may also change. It is written only when you change
  * something, and always on top of the newest saved version, so tabs don't undo each other.
  */
-export function createStore(getStorage: () => Pick<Storage, 'getItem' | 'setItem'>) {
+export function createStore(getStorage: () => SafeStorage, key = KEY) {
   let progress = EMPTY
   /** The saved text last read or written here. Anything else came from another tab. */
   let lastSaved: string | null = null
@@ -93,14 +109,14 @@ export function createStore(getStorage: () => Pick<Storage, 'getItem' | 'setItem
   /** Takes in what another tab saved, if anything. */
   function refresh() {
     try {
-      const saved = getStorage().getItem(KEY)
+      const saved = getStorage().getItem(key)
       if (saved === lastSaved) return
       lastSaved = saved
       try {
         progress = saved === null ? EMPTY : clean(JSON.parse(saved))
       } catch {
         // Unreadable: keep a copy, since the next change replaces it.
-        getStorage().setItem(UNREADABLE_KEY, saved ?? '')
+        getStorage().setItem(`${key}-unreadable`, saved ?? '')
       }
     } catch {
       // Storage is blocked: the app still works, but forgets on reload.
@@ -117,10 +133,23 @@ export function createStore(getStorage: () => Pick<Storage, 'getItem' | 'setItem
     progress = typeof next === 'function' ? next(progress) : next
     try {
       const text = JSON.stringify(progress)
-      getStorage().setItem(KEY, text)
+      getStorage().setItem(key, text)
       lastSaved = text
     } catch {
       // Storage is blocked or full: the change lasts until reload.
+    }
+    listeners.forEach((listener) => listener())
+  }
+
+  /** Forgets the progress, here and in storage. */
+  function clear() {
+    progress = EMPTY
+    lastSaved = null
+    try {
+      getStorage().removeItem(key)
+      getStorage().removeItem(`${key}-unreadable`)
+    } catch {
+      // Storage is blocked: there was nothing to remove.
     }
     listeners.forEach((listener) => listener())
   }
@@ -133,22 +162,88 @@ export function createStore(getStorage: () => Pick<Storage, 'getItem' | 'setItem
   }
 
   refresh()
-  return { get: () => progress, update, sync, subscribe }
+  return { get: () => progress, update, sync, clear, subscribe }
 }
 
-const store = createStore(() => localStorage)
+/** Progress for using the app without an account. It is never mixed with an account's. */
+export const browserStore = createStore(() => localStorage)
 
-function subscribe(listener: () => void) {
-  const unsubscribe = store.subscribe(listener)
-  // Browsers send this event only when another tab changes storage.
-  window.addEventListener('storage', store.sync)
-  return () => {
-    unsubscribe()
-    window.removeEventListener('storage', store.sync)
+/** Where one account's progress is kept in this browser while it is signed in. */
+export const accountKey = (id: string) => `${KEY}-${id}`
+
+let account: { id: string; store: Store } | null = null
+const listeners = new Set<() => void>()
+const notify = () => listeners.forEach((listener) => listener())
+browserStore.subscribe(notify)
+
+function show(id: string | null) {
+  if (id === (account?.id ?? null)) return
+  account = id === null ? null : { id, store: createStore(() => localStorage, accountKey(id)) }
+  account?.store.subscribe(notify)
+  notify()
+}
+
+function rememberedAccount(): string | null {
+  try {
+    return localStorage.getItem(ACCOUNT_KEY)
+  } catch {
+    return null
   }
 }
 
-/** Your progress, saved in this browser and shared between tabs. */
+/** Shows this account's progress instead of the browser's own, also after a reload. */
+export function openAccount(id: string): Store {
+  try {
+    localStorage.setItem(ACCOUNT_KEY, id)
+  } catch {
+    // Storage is blocked: the account is fetched again after a reload.
+  }
+  show(id)
+  return account!.store
+}
+
+/** Goes back to the browser's own progress. */
+export function closeAccount() {
+  try {
+    localStorage.removeItem(ACCOUNT_KEY)
+  } catch {
+    // Storage is blocked: nothing was remembered.
+  }
+  show(null)
+}
+
+export const openAccountId = () => account?.id ?? null
+
+// Shown before the sign-in check finishes, so it also works offline.
+show(rememberedAccount())
+
+const current = () => account?.store ?? browserStore
+const get = () => current().get()
+const update = (next: Update) => current().update(next)
+
+function onStorage() {
+  // Another tab may have signed in or out, as well as changed progress.
+  show(rememberedAccount())
+  browserStore.sync()
+  account?.store.sync()
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener)
+  // Browsers send this event only when another tab changes storage.
+  if (listeners.size === 1) window.addEventListener('storage', onStorage)
+  return () => {
+    listeners.delete(listener)
+    if (listeners.size === 0) window.removeEventListener('storage', onStorage)
+  }
+}
+
+/** Your progress: the account's when signed in, otherwise this browser's own. */
 export function useProgress() {
-  return [useSyncExternalStore(subscribe, store.get), store.update] as const
+  return [useSyncExternalStore(subscribe, get), update] as const
+}
+
+/** The account whose progress is shown, or null for the browser's own. */
+export function useAccountId() {
+  return useSyncExternalStore(subscribe, openAccountId)
 }
