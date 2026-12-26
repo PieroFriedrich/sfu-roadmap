@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { createStore, fromBackup, toBackup } from './progress.ts'
+import {
+  browserStore,
+  closeAccount,
+  closeExample,
+  createStore,
+  fromBackup,
+  openAccount,
+  openExample,
+  readProgress,
+  updateProgress,
+  toBackup,
+} from './progress.ts'
 import type { Progress } from './progress.ts'
 
 const progress: Progress = {
@@ -116,5 +127,30 @@ describe('store', () => {
     store.update(setGrade('CMPT 120'))
     store.update(setGrade('MACM 101'))
     expect(store.get().grades).toEqual({ 'CMPT 120': 'A', 'MACM 101': 'A' })
+  })
+})
+
+describe('example', () => {
+  const own = { ...progress, grades: { 'CMPT 120': 'C' } } as Progress
+
+  it("leaves the browser's own progress alone while you change it", () => {
+    browserStore.update(own)
+    openExample(progress)
+    expect(readProgress()).toEqual(progress)
+    updateProgress((p) => ({ ...p, grades: {} }))
+    expect(readProgress().grades).toEqual({})
+    expect(browserStore.get()).toEqual(own)
+    closeExample()
+    expect(readProgress()).toEqual(own)
+  })
+
+  it('closes when an account opens, and stays closed while one is open', () => {
+    openExample(progress)
+    const store = openAccount('someone')
+    updateProgress(own)
+    expect(store.get()).toEqual(own)
+    openExample(progress)
+    expect(readProgress()).toEqual(own)
+    closeAccount()
   })
 })

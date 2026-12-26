@@ -75,6 +75,10 @@ main {
 }
 
 footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 24px;
   padding: 6px 20px;
   font-size: 13px;
   border-top: 1px solid var(--border);
@@ -105,6 +109,25 @@ button:hover:not(:disabled, .box, .link, [aria-pressed='true']) {
 button:disabled {
   opacity: 0.6;
   cursor: default;
+}
+
+button.primary,
+button.primary:hover {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.example-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 16px;
+  padding: 8px 20px;
+  color: var(--text-h);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
 }
 
 .quiet {
@@ -188,7 +211,7 @@ input[type='checkbox'] {
   box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
 }
 
-.panel button,
+.panel button:not(.primary),
 .panel select {
   background: var(--bg);
 }

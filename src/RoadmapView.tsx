@@ -19,7 +19,12 @@ function subscribe(listener: () => void) {
 }
 
 /** The graph, filling the screen, with a card on the side. */
-export function RoadmapView({ roadmap }: { roadmap: Roadmap }) {
+export function RoadmapView(props: {
+  roadmap: Roadmap
+  /** Opens the example. Left out when there is progress it would hide. */
+  onExample?: () => void
+}) {
+  const { roadmap } = props
   const { courses, program, grades, statusOf, isPlanned } = roadmap
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const isPhone = useSyncExternalStore(subscribe, () => phone.matches)
@@ -78,6 +83,11 @@ export function RoadmapView({ roadmap }: { roadmap: Roadmap }) {
           choice={roadmap.choice}
           onChange={roadmap.setProgram}
         />
+        {props.onExample && (
+          <button type="button" className="primary" onClick={props.onExample}>
+            See an example
+          </button>
+        )}
         <details>
           <summary>How to read this</summary>
           <ul className="legend">

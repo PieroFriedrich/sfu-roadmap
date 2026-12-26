@@ -185,12 +185,15 @@ export const browserStore = createStore(() => localStorage)
 export const accountKey = (id: string) => `${KEY}-${id}`
 
 let account: { id: string; store: Store } | null = null
+/** Example progress being tried out. Kept only in memory, and never open along with an account. */
+let example: Store | null = null
 const listeners = new Set<() => void>()
 const notify = () => listeners.forEach((listener) => listener())
 browserStore.subscribe(notify)
 
 function show(id: string | null) {
   if (id === (account?.id ?? null)) return
+  if (id !== null) example = null
   account = id === null ? null : { id, store: createStore(() => localStorage, accountKey(id)) }
   account?.store.subscribe(notify)
   notify()
@@ -225,14 +228,36 @@ export function closeAccount() {
   show(null)
 }
 
+/** Shows example progress instead of the browser's own, which stays as it is. */
+export function openExample(progress: Progress) {
+  if (account) return
+  const memory = new Map<string, string>()
+  example = createStore(() => ({
+    getItem: (key) => memory.get(key) ?? null,
+    setItem: (key, value) => void memory.set(key, value),
+    removeItem: (key) => void memory.delete(key),
+  }))
+  example.update(progress)
+  example.subscribe(notify)
+  notify()
+}
+
+export function closeExample() {
+  example = null
+  notify()
+}
+
+const isExampleOpen = () => example !== null
+
 export const openAccountId = () => account?.id ?? null
 
 // Shown before the sign-in check finishes, so it also works offline.
 show(rememberedAccount())
 
-const current = () => account?.store ?? browserStore
-const get = () => current().get()
-const update = (next: Update) => current().update(next)
+const current = () => example ?? account?.store ?? browserStore
+/** The progress shown now, and how to change it. Components use useProgress instead. */
+export const readProgress = () => current().get()
+export const updateProgress = (next: Update) => current().update(next)
 
 function onStorage() {
   // Another tab may have signed in or out, as well as changed progress.
@@ -251,9 +276,14 @@ function subscribe(listener: () => void) {
   }
 }
 
-/** Your progress: the account's when signed in, otherwise this browser's own. */
+/** Your progress: the account's when signed in, otherwise this browser's own or an example. */
 export function useProgress() {
-  return [useSyncExternalStore(subscribe, get), update] as const
+  return [useSyncExternalStore(subscribe, readProgress), updateProgress] as const
+}
+
+/** Whether example progress is shown. */
+export function useIsExample() {
+  return useSyncExternalStore(subscribe, isExampleOpen)
 }
 
 /** The account whose progress is shown, or null for the browser's own. */

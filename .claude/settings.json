@@ -1,4 +1,14 @@
 {
+    "permissions": {
+        "deny": [
+            "mcp__Neon__delete_project",
+            "mcp__Neon__delete_branch",
+            "mcp__Neon__delete_postgres_database",
+            "mcp__Neon__reset_from_parent",
+            "mcp__Neon__disable_auth",
+            "mcp__Neon__call_api"
+        ]
+    },
     "hooks": {
         "PostToolUse": [
             {

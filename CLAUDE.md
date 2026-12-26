@@ -31,6 +31,8 @@ Course data flows one way: SFU API → `scripts/fetch-course.mjs` → `src/data/
 - **`src/Account.tsx` must stay in the page even while its menu is closed**, because it also starts and stops syncing. Messages nobody should miss go in `notices`, which shows on every tab.
 - **JSON data is cast, not type-checked.** `src/data/courses.test.ts` and `programs.test.ts` validate its real shape, so update them whenever the matching types change.
 - **Progress is kept in localStorage first** by `src/lib/progress.ts`: grades, the chosen program, requirements ticked off by hand, and planning choices. Course status is always derived, never stored. Accounts are optional, and an account's progress has its own keys, never mixed with the browser's own.
+- **The example (`?example`) is kept only in memory** by `openExample` in `progress.ts`. It must never be saved, sent to an account, or open while someone is signed in.
+- **`src/data/updated.json` holds the dates the app shows for course data.** The fetch scripts write it.
 - **`src/lib/sync.ts` keeps an account's progress the same in the browser and the database.** It has no network or React code, so test changes there. It must never replace changes silently: a conflict is the user's choice. `src/lib/account.ts` runs it, and `src/lib/neon.ts` is the only file that talks to Neon.
 - **`npm run dev` uses the Neon branch `test`; builds, including `npm run preview`, use the live database.** Structure changes go in `db/` and are tried on `test` first.
 - **Row-level security is the only thing protecting people's progress**, because the browser talks to the database directly.

@@ -2,8 +2,10 @@ import { lazy, Suspense, useState, useSyncExternalStore } from 'react'
 import './App.css'
 import { Backup } from './Backup.tsx'
 import { CoursesView } from './CoursesView.tsx'
+import { DataDates } from './DataDates.tsx'
+import { EXAMPLE } from './data/example.ts'
 import { programs } from './data/programs.ts'
-import { useAccountId } from './lib/progress.ts'
+import { closeExample, isEmpty, openExample, useAccountId, useIsExample } from './lib/progress.ts'
 import { useRoadmap } from './lib/useRoadmap.ts'
 import { PlanView } from './PlanView.tsx'
 import { ProgramPicker } from './ProgramPicker.tsx'
@@ -27,11 +29,25 @@ function currentTab(): Tab {
   return Object.hasOwn(TABS, name) ? (name as Tab) : 'roadmap'
 }
 
+/** "?example" opens the example, also after a reload, so it can be shared as a link. */
+const hasExampleLink = () => new URLSearchParams(window.location.search).has('example')
+if (hasExampleLink()) openExample(EXAMPLE)
+
+function startExample() {
+  window.history.replaceState(null, '', `?example${window.location.hash}`)
+  openExample(EXAMPLE)
+}
+function leaveExample() {
+  window.history.replaceState(null, '', window.location.pathname + window.location.hash)
+  closeExample()
+}
+
 export default function App() {
   const roadmap = useRoadmap()
   const { program, choice, progress } = roadmap
   const tab = useSyncExternalStore(subscribe, currentTab)
   const accountId = useAccountId()
+  const isExample = useIsExample()
   const [notices, setNotices] = useState<HTMLElement | null>(null)
 
   return (
@@ -58,13 +74,27 @@ export default function App() {
         <Suspense fallback={<p className="note">Loading…</p>}>
           <Account notices={notices} />
         </Suspense>
-        <Backup progress={progress} onImport={roadmap.setProgress} />
+        {!isExample && <Backup progress={progress} onImport={roadmap.setProgress} />}
       </div>
       {/* Questions about your account's progress, shown on every tab. */}
       <div className="notices" ref={setNotices} />
 
+      {isExample && (
+        <div className="example-bar" role="status">
+          <span>This is example progress. Try anything: nothing is saved.</span>
+          <button type="button" onClick={leaveExample}>
+            Start my own
+          </button>
+        </div>
+      )}
+
       <main key={tab}>
-        {tab === 'roadmap' && <RoadmapView roadmap={roadmap} />}
+        {tab === 'roadmap' && (
+          <RoadmapView
+            roadmap={roadmap}
+            onExample={!accountId && !isExample && isEmpty(progress) ? startExample : undefined}
+          />
+        )}
         {tab === 'requirements' && (
           <>
             <h1>Requirements</h1>
@@ -77,7 +107,10 @@ export default function App() {
       </main>
 
       <footer>
-        Not affiliated with SFU · <a href="/privacy.html">Privacy</a>
+        <span>
+          Not affiliated with SFU · <a href="/privacy.html">Privacy</a>
+        </span>
+        <DataDates />
       </footer>
     </div>
   )

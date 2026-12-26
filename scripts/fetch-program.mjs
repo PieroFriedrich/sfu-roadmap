@@ -5,6 +5,7 @@
 // Calendars with the same text share one entry, so they are only translated once.
 // It never writes `requirements`: turning SFU's wording into rules takes judgment.
 import { readFile, writeFile } from 'node:fs/promises'
+import { recordUpdate } from './record-update.mjs'
 
 const CALENDAR = 'https://www.sfu.ca/students/calendar'
 const PROGRAMS = new URL('../src/data/programs.json', import.meta.url)
@@ -194,6 +195,7 @@ async function main() {
   )
   await writeFile(CATALOG, JSON.stringify(newCatalog, null, 2) + '\n')
   await writeFile(PROGRAMS, JSON.stringify(programs, null, 2) + '\n')
+  await recordUpdate('programs')
 
   console.log(`${name}, ${calendar}: ${Object.keys(found).length} courses listed`)
   const variable = Object.keys(found).filter((c) => found[c].units === null)

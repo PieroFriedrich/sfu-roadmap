@@ -1,4 +1,5 @@
 import { offerings } from './data/offerings.ts'
+import { formatDate } from './lib/dates.ts'
 import {
   describePattern,
   firstTerm,
@@ -143,7 +144,7 @@ export function PlanView({ roadmap }: { roadmap: Roadmap }) {
           SFU's course outlines
         </a>
         , {termName(offerings.terms[0])} to {termName(offerings.terms.at(-1)!)}, checked on{' '}
-        {offerings.fetchedAt}. A listed course can still be cancelled, so confirm your plan with SFU
+        {formatDate(offerings.fetchedAt)}. A listed course can still be cancelled, so confirm your plan with SFU
         or an advisor.
       </p>
     </section>

@@ -3,6 +3,7 @@
 //
 // It never writes `prereq`: turning SFU's sentence into all/any groups takes judgment.
 import { readFile, writeFile } from 'node:fs/promises'
+import { recordUpdate } from './record-update.mjs'
 
 const API = 'https://www.sfu.ca/bin/wcm/course-outlines'
 const FILE = new URL('../src/data/courses.json', import.meta.url)
@@ -74,6 +75,7 @@ async function main() {
     a.id.localeCompare(b.id, 'en', { numeric: true }),
   )
   await writeFile(FILE, JSON.stringify(updated, null, 2) + '\n')
+  await recordUpdate('courses')
 
   console.log(`${old ? 'Updated' : 'Added'} ${id} from ${source}`)
   console.log(`Prerequisites: ${prereqText || '(none stated)'}`)
