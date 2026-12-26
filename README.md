@@ -13,16 +13,39 @@ Shows which Simon Fraser University courses you can take next, suggests an order
 
 ## What it does
 
-- **Roadmap:** draws your program's courses and what leads to what. Click a course to see all it needs.
-- **Requirements:** shows how far your grades, and your plan, go toward each graduation requirement.
-- **Plan:** puts your remaining courses in order, in the terms SFU usually offers them.
-- **Optional accounts:** sign in with Google to use your progress on any device. Without one, it stays in your browser.
+### Roadmap
+Draws your program's courses and what leads to what. Click a course to see what it needs, what it leads to and when it usually runs, and to enter your grade.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/course-dark.png">
+  <img src="docs/course-light.png" alt="CMPT 354 selected: its prerequisites and the course it leads to are highlighted, with details at the side">
+</picture>
+
+### Requirements
+Shows how far your grades, and your plan, go toward each graduation requirement.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/requirements-dark.png">
+  <img src="docs/requirements-light.png" alt="Graduation requirements with progress bars, 3 of 15 met">
+</picture>
+
+### Plan
+Puts your remaining courses in order, in the terms SFU usually offers them. You choose the first term, how many courses to take per term, and whether to study in summer.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/plan-dark.png">
   <img src="docs/plan-light.png" alt="Suggested courses for each term, from Spring 2027 to Fall 2028">
 </picture>
 
+### On any device
+On a phone, the roadmap becomes a list of steps. Your progress stays in your browser, and you can save it to a file. Sign in with Google if you want the same progress on every device.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/phone-dark.png">
+  <img src="docs/phone-light.png" width="300" alt="The roadmap on a phone, with courses grouped into steps">
+</picture>
+
+### Courses covered
 It covers two programs, Computing Science and Software Systems (both BSc), and 77 courses.
 
 ## How it works
@@ -51,6 +74,15 @@ npm install
 npm run dev     # then open http://localhost:5173
 npm test
 ```
+
+To update the course data from SFU:
+
+```bash
+npm run offerings:fetch            # terms each course was listed in
+npm run course:fetch -- CMPT 225   # one course
+```
+
+After a course is added, or SFU changes its prerequisites, `npm test` fails until they are translated again by hand.
 
 Signing in on `localhost` uses a separate test database, which may be cleared at any time.
 

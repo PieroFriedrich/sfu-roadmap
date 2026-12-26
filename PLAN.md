@@ -14,9 +14,9 @@ You applied to SFU for Computing Science and want an app that puts your courses 
 2. **Terms offered**, done: `npm run offerings:fetch` saves the terms SFU listed each course in, and the Plan tab uses them. Sections and professors are not included.
    - Your exercise, done: a `/refresh-offerings` skill that you or Claude can start. It runs `npm test` itself, because the hook only runs after Claude's Edit and Write tools.
 3. **Launch safety:** done, except that Neon doesn't enforce which websites may reach the live data. See Step 8.
-4. **Example, README and going public:**
+4. **Example, README and going public**, done:
    - Built: "See an example" button, the `?example` link, the date the course data was updated, and a README.
-   - Next: repeat the search for secrets, then make the GitHub repository public. Never upload the old backup file, which contains a previous email address.
+   - Done: searched every commit for secrets, then made the GitHub repository public. Every upload is now public right away. Never upload the old backup file, which contains a previous email address.
    - Your exercise, done: `deny` rules in `.claude/settings.json`, so Claude can't use Neon's most destructive tools.
 5. **Limits the app doesn't check:**
    - Unit counts in prerequisites, such as "15 upper division CMPT units" for CMPT 473 and 494. You tick these off yourself, so the suggested order can't place them on its own.
