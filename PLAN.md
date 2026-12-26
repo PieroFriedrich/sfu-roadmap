@@ -3,7 +3,7 @@
 ## Context
 You applied to SFU for Computing Science and want an app that puts your courses in a valid order. The real goal is learning Claude Code's rules, skills and agents. **Claude writes the app code. You write `CLAUDE.md`, the rule, the skill and the agent, and Claude reviews them.**
 
-**Progress:** Steps 1 to 7 are done, and so is the graph in Step 9. Next is the hook, your exercise in Step 9, then Step 8, accounts.
+**Progress:** Steps 1 to 7 and Step 9, the graph and the hook, are done. Next is Step 8, accounts, starting with stage 1.
 
 ## The three concepts
 
@@ -188,22 +188,42 @@ Each requirement has an `id`, a `title`, the lines of `text` it comes from, and 
 3. **Agent:** write `program-checker`, which compares `requirements` with `text` for the program and calendar it is given.
 4. **Try it:** `/add-program 2027/spring software-systems/major/bachelor-of-science`. Its capstone, "EITHER ... OR two of", is the hard part. Then add `2026/fall`, which should need no translation.
 
-## Step 8: Optional accounts (after the course list is filled in)
-Nobody has to sign up. Until this step, export a backup after each term.
+## Step 8: Optional accounts
+Nobody has to sign up. It's for you now, and possibly for employers and other students later, so it is built as if strangers will use it.
 
 | | Without an account | With an account |
 |---|---|---|
 | Progress saved in | This browser (localStorage) | The database, on any device |
 | Export and import | Yes | Yes |
 
-- Use Neon for the database and sign-in, so the app never handles passwords itself.
-- Put the app online; an account only helps other devices once they can reach it.
-- Store progress per user, with database rules (row-level security) so each person can only read and change their own.
-- Keep course data in `courses.json`. Only personal progress goes in the database.
-- On first sign-in, offer to copy this browser's progress into the account. If the account already has progress, ask which to keep; never overwrite silently.
-- Test with two accounts that neither can see the other's grades.
-- Before starting, check Neon's and the web host's current free-plan limits.
-- **Your exercise:** write a second rule covering how Claude may touch the database, such as asking before any change to real data.
+**Services**
+
+| Part | Choice | Why |
+|---|---|---|
+| Code | GitHub | Employers can read it, including `.claude/` |
+| Live app | Vercel, free Hobby plan | It can pass sign-in through the app's own address; GitHub Pages can't |
+| Sign-in and database | Neon project `sfu-roadmap`, with Google sign-in | The app never handles passwords. Free for up to 60,000 users a month |
+
+**Safari:** Neon's sign-in cookie comes from a different address from the app's, and Safari can block it. Passing sign-in through the app's own address is the usual fix, but it has to be tested.
+
+**Stages**
+1. **Prove sign-in works.** Put a small version online and test Google sign-in in Chrome and Safari. If Safari fails, rethink before building more. Also find out how users can delete their own sign-in record (name and email), which Neon doesn't document.
+2. **Database.** One table with one row per person, holding only their progress. Row-level security lets each person read and change only their own row. Test with two accounts that neither can see or change the other's.
+3. **App.**
+   - Sign in, sign out and "Delete my data".
+   - On first sign-in, offer to copy this browser's progress into the account. If the account already has progress, ask which to keep.
+   - If two devices disagree, ask which to keep. Never overwrite silently.
+   - Course data stays in `courses.json`.
+4. **For employers.** A "Try with sample progress" button that doesn't replace saved progress, and a real README.
+
+**Before sharing the link**
+- Replace Neon's shared Google key, which is only for development, with your own.
+- Turn off sign-in from `localhost` for the live database, and use a separate database branch for development.
+- Never commit passwords or secret keys. Anything in a `VITE_` variable is public.
+
+**Your part**
+- Create a Vercel account and, later, a Google sign-in key.
+- Write a rule in `.claude/rules/` for how Claude may touch the database, such as asking before any change to real data.
 
 ## Step 9: Roadmap graph
 A NeetCode-style roadmap: courses are boxes, arrows run from prerequisite to course, and color shows completed, available or locked. Claude builds it.
