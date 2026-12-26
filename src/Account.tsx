@@ -125,7 +125,8 @@ export default function Account() {
           <p>
             Everything works without an account. If you sign in, we store your name, email and
             profile picture from Google, your sign-ins (with IP address and browser type), and the
-            progress you enter here. You can delete all of it at any time.
+            progress you enter here. You can delete all of it at any time.{' '}
+            <a href="/privacy.html">Read more about privacy</a>
           </p>
         </details>
       )}

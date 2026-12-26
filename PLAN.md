@@ -232,10 +232,11 @@ Nobody has to sign up. It's for you now, and possibly for employers and other st
 
 **Before sharing the link**
 - Replace Neon's shared Google key, which is only for development, with your own.
-- Turn off email and password sign-up, which Neon switches on by default, once the two-account test is done.
-- Turn off sign-in from `localhost` for the live database. `npm run dev` already uses a separate copy, the Neon branch `test`.
-- Allow only the app's own address to use the live Data API from a browser.
-- Delete the test accounts, which end in `@example.com`.
+- **Done:** email sign-up is off, for passwords and for emailed codes, so Google is the only way in.
+- **Done:** the live database refuses sign-ins from `localhost`. `npm run dev` uses a separate copy, the Neon branch `test`.
+- **Done:** the test accounts are deleted from the live database.
+- **Set, but not enforced by Neon yet:** only the app's own address may use the live Data API from a browser. On Dec 25, 2026 it still answered every site. Sign-in and row-level security still protect the data. Check again before launch.
+- Check that a brand-new Google account can still sign up.
 - Never commit passwords or secret keys. Anything in a `VITE_` variable is public.
 
 **Your part**

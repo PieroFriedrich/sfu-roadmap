@@ -160,6 +160,10 @@ button[aria-pressed='true'] {
   color: var(--text-h);
 }
 
+main a {
+  color: var(--available);
+}
+
 .met {
   color: var(--completed);
 }

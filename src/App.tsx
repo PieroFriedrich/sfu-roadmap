@@ -294,6 +294,10 @@ export default function App() {
       )}
 
       <Backup progress={progress} onImport={setProgress} />
+
+      <footer className="note">
+        <a href="/privacy.html">Privacy</a>
+      </footer>
     </main>
   )
 }
