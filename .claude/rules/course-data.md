@@ -3,7 +3,9 @@ paths:
   - "src/data/courses.json"
 ---
 - Get course facts with `npm run course:fetch -- <DEPT> <NUMBER>`. Never edit `prereqText` or fill in a prerequisite from memory.
-- Write `prereq` from `prereqText`, using only `course`, `other`, `all` and `any`. "A, B or C" means `any`.
-- Use `other` for requirements that aren't a specific course, and `"concurrent": true` for courses that may be taken in the same term.
+- Write `prereq` from `prereqText`, using only `course`, `units`, `other`, `all` and `any`. "A, B or C" means `any`.
+- Use `units` when SFU asks for a number of units, such as `{ "units": 15, "minLevel": 300, "subjects": ["CMPT"], "tick": "15 upper division CMPT units" }`. Upper division is `300`. Leave out `minLevel` or `subjects` when SFU sets no limit.
+- `tick` is how saved progress refers to a units requirement. Never change an existing one, and use the same one for the same requirement.
+- Use `other` for requirements that aren't a specific course or a number of units, and `"concurrent": true` for courses that may be taken in the same term.
 - Recommendations are not requirements. Leave them out of `prereq`, and use `null` if nothing is required.
-- Give every prerequisite a `minGrade`, or `null` if SFU states none. "All with a minimum grade of X" applies to each one.
+- Give every course in `prereq` a `minGrade`, or `null` if SFU states none. "All with a minimum grade of X" applies to each one.

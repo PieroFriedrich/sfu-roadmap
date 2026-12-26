@@ -11,9 +11,19 @@ export type CourseRequirement = {
   concurrent?: true
 }
 
-/** A requirement is a course, something that isn't a course, or a group of requirements. */
+/** Units that must be finished in earlier terms, from courses that pass every filter given. */
+export type UnitsRequirement = {
+  units: number
+  minLevel?: number
+  subjects?: string[]
+  /** Saved when you say you have them. Progress refers to it, so don't change it. */
+  tick: string
+}
+
+/** A requirement is a course, units, something the app can't check, or a group of requirements. */
 export type Prereq =
   | CourseRequirement
+  | UnitsRequirement
   | { other: string }
   | { all: Prereq[] }
   | { any: Prereq[] }

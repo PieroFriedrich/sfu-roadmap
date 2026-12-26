@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { nextTerm } from '../lib/offerings.ts'
 import { compareCalendars, coursesIn } from '../lib/programs.ts'
 import type { Program } from '../types.ts'
 import catalog from './catalog.json'
@@ -62,6 +63,15 @@ describe('programs.json', () => {
   it('covers each calendar once per program', () => {
     const covered = programs.flatMap((p) => p.calendars.map((c) => `${c}/${p.path}`))
     expect(covered).toEqual([...new Set(covered)])
+  })
+
+  it('has every calendar from Fall 2023 on, for each program', () => {
+    for (const path of new Set(programs.map((p) => p.path))) {
+      const calendars = programs.filter((p) => p.path === path).flatMap((p) => p.calendars)
+      calendars.sort(compareCalendars)
+      expect(calendars[0]).toBe('2023/fall')
+      calendars.slice(1).forEach((c, i) => expect(c).toBe(nextTerm(calendars[i])))
+    }
   })
 
   it('shares one version between calendars with the same text', () => {

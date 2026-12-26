@@ -19,9 +19,14 @@ You applied to SFU for Computing Science and want an app that puts your courses 
    - Done: searched every commit for secrets, then made the GitHub repository public. Every upload is now public right away. Never upload the old backup file, which contains a previous email address.
    - Your exercise, done: `deny` rules in `.claude/settings.json`, so Claude can't use Neon's most destructive tools.
 5. **Limits the app doesn't check:**
-   - Unit counts in prerequisites, such as "15 upper division CMPT units" for CMPT 473 and 494. You tick these off yourself, so the suggested order can't place them on its own.
+   - Unit counts in prerequisites, done: "15 upper division CMPT units" for CMPT 473 is counted from grades and the plan. CMPT 494 also needs an approved project proposal, which you tick off.
+   - Your exercise, done: the `units` format in `.claude/rules/course-data.md`.
    - The 2.40 CGPA for 200-level and higher CMPT courses.
    - That CMPT 495 comes in the term right after CMPT 494.
+6. **Older calendars and first impressions**, done:
+   - Every calendar from Fall 2023 to Spring 2027, for both programs. Fall 2022 would add five more versions, in the same way.
+   - Courses SFU hasn't listed for two years, such as CMPT 300 and MSE 110, show as "Not listed" and stay out of the suggested order.
+   - "Start here" steps for new visitors, a new icon, a picture for shared links, and slimmer finished requirements.
 
 **To confirm with an advisor:** SFU's wording for CMPT 420 is unclear: "CMPT 310, CMPT 410 or CMPT 419 (Machine Learning), both with a minimum grade of C-". The app uses the stricter reading, CMPT 310 plus either 410 or 419. It also can't tell which topic of CMPT 419 you took.
 

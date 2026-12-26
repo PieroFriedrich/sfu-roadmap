@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import './CourseBox.css'
 import { inSteps } from './lib/graph.ts'
 import type { CourseGraph } from './lib/graph.ts'
-import { STATUS_NAMES } from './types.ts'
+import { statusName } from './data/offerings.ts'
 import type { Course, Status } from './types.ts'
 
 /** The roadmap for phones: courses in steps, with words instead of lines when you tap one. */
@@ -50,7 +50,7 @@ export function PhoneRoadmap(props: {
                 >
                   <strong>{id}</strong>
                   <span>
-                    {STATUS_NAMES[status]}
+                    {statusName(id, status)}
                     {props.needsMore(course) && ' + more'}
                   </span>
                   {link && <span className="link-name">{link}</span>}

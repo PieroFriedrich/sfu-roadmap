@@ -1,5 +1,7 @@
 import { GRADES } from '../types.ts'
-import type { Course, CourseRequirement, Grade, Grades, Prereq } from '../types.ts'
+import type { Course, CourseRequirement, Grade, Grades, Prereq, UnitsRequirement } from '../types.ts'
+import { countUnits, describeUnits } from './units.ts'
+import type { UnitsOf } from './units.ts'
 
 /** With no stated minimum, any grade except F counts. */
 export function meetsGrade(earned: Grade | undefined, minimum: Grade | null): boolean {
@@ -7,26 +9,51 @@ export function meetsGrade(earned: Grade | undefined, minimum: Grade | null): bo
   return GRADES.indexOf(earned) <= GRADES.indexOf(minimum ?? 'D')
 }
 
-/** Walks a requirement, asking `courseMet` about each course in it. */
-function isMet(
-  prereq: Prereq,
-  courseMet: (requirement: CourseRequirement) => boolean,
-  otherMet: ReadonlySet<string>,
-): boolean {
-  if ('all' in prereq) return prereq.all.every((p) => isMet(p, courseMet, otherMet))
-  if ('any' in prereq) return prereq.any.some((p) => isMet(p, courseMet, otherMet))
-  if ('other' in prereq) return otherMet.has(prereq.other)
-  return courseMet(prereq)
+/** Courses with a grade that earns units. */
+export function passedCourses(grades: Grades): string[] {
+  return Object.keys(grades).filter((id) => meetsGrade(grades[id], null))
+}
+
+type Have = {
+  courseMet: (requirement: CourseRequirement) => boolean
+  /** Units finished before the term, of the kind asked for. */
+  unitsFor: (requirement: UnitsRequirement) => number
+  otherMet: ReadonlySet<string>
+}
+
+/** Walks a requirement, checking each part of it against what you have. */
+function isMet(prereq: Prereq, have: Have): boolean {
+  if ('all' in prereq) return prereq.all.every((p) => isMet(p, have))
+  if ('any' in prereq) return prereq.any.some((p) => isMet(p, have))
+  if ('other' in prereq) return have.otherMet.has(prereq.other)
+  if ('units' in prereq) {
+    return have.otherMet.has(prereq.tick) || have.unitsFor(prereq) >= prereq.units
+  }
+  return have.courseMet(prereq)
 }
 
 /** Whether the grades earned so far meet a requirement, or one part of it. */
-export function isEarned(prereq: Prereq, grades: Grades, otherMet: ReadonlySet<string>): boolean {
-  return isMet(prereq, (r) => meetsGrade(grades[r.course], r.minGrade), otherMet)
+export function isEarned(
+  prereq: Prereq,
+  grades: Grades,
+  otherMet: ReadonlySet<string>,
+  unitsOf: UnitsOf,
+): boolean {
+  return isMet(prereq, {
+    courseMet: (r) => meetsGrade(grades[r.course], r.minGrade),
+    unitsFor: (r) => countUnits(r, passedCourses(grades), unitsOf),
+    otherMet,
+  })
 }
 
 /** Whether the grades earned so far let you take a course now. */
-export function isUnlocked(course: Course, grades: Grades, otherMet: ReadonlySet<string>): boolean {
-  return course.prereq === null || isEarned(course.prereq, grades, otherMet)
+export function isUnlocked(
+  course: Course,
+  grades: Grades,
+  otherMet: ReadonlySet<string>,
+  unitsOf: UnitsOf,
+): boolean {
+  return course.prereq === null || isEarned(course.prereq, grades, otherMet, unitsOf)
 }
 
 export type TermPlan = {
@@ -49,9 +76,11 @@ export function planTerms(
   grades: Grades,
   otherMet: ReadonlySet<string>,
   maxPerTerm: number,
+  unitsOf: UnitsOf,
   runs: (id: string, term: number) => boolean = () => true,
 ): TermPlan {
   const terms: string[][] = []
+  const passed = passedCourses(grades)
   const finished = new Set<string>()
   let remaining = courses
   let empty = 0
@@ -60,14 +89,14 @@ export function planTerms(
     const term: string[] = []
     const canTake = (course: Course) =>
       course.prereq === null ||
-      isMet(
-        course.prereq,
-        (r) =>
+      isMet(course.prereq, {
+        courseMet: (r) =>
           meetsGrade(grades[r.course], r.minGrade) ||
           finished.has(r.course) ||
           (r.concurrent === true && term.includes(r.course)),
+        unitsFor: (r) => countUnits(r, [...passed, ...finished], unitsOf),
         otherMet,
-      )
+      })
 
     // Search again after each pick, since it may allow a course to be taken alongside it.
     while (term.length < maxPerTerm) {
@@ -102,14 +131,21 @@ export function chainLengths(courses: Course[]): Map<string, number> {
   return lengths
 }
 
-/** Every course and non-course requirement mentioned anywhere in a prerequisite. */
-export function listRequirements(prereq: Prereq | null): { courses: string[]; others: string[] } {
-  if (prereq === null) return { courses: [], others: [] }
-  if ('course' in prereq) return { courses: [prereq.course], others: [] }
-  if ('other' in prereq) return { courses: [], others: [prereq.other] }
+/** Everything mentioned anywhere in a prerequisite, by kind. */
+export function listRequirements(prereq: Prereq | null): {
+  courses: string[]
+  units: UnitsRequirement[]
+  others: string[]
+} {
+  const none = { courses: [], units: [], others: [] }
+  if (prereq === null) return none
+  if ('course' in prereq) return { ...none, courses: [prereq.course] }
+  if ('units' in prereq) return { ...none, units: [prereq] }
+  if ('other' in prereq) return { ...none, others: [prereq.other] }
   const parts = ('all' in prereq ? prereq.all : prereq.any).map(listRequirements)
   return {
     courses: parts.flatMap((p) => p.courses),
+    units: parts.flatMap((p) => p.units),
     others: parts.flatMap((p) => p.others),
   }
 }
@@ -121,29 +157,44 @@ export function listRequirements(prereq: Prereq | null): { courses: string[]; ot
  */
 export function describeMissing(
   prereq: Prereq | null,
-  have: { grades: Grades; otherMet: ReadonlySet<string>; ready: ReadonlySet<string> },
+  have: {
+    grades: Grades
+    otherMet: ReadonlySet<string>
+    ready: ReadonlySet<string>
+    unitsOf: UnitsOf
+  },
   known: ReadonlySet<string>,
 ): string | null {
-  const { grades, otherMet, ready } = have
-  const courseMet = (r: CourseRequirement) =>
-    ready.has(r.course) || meetsGrade(grades[r.course], r.minGrade)
+  const { grades, ready } = have
+  const met = (p: Prereq) =>
+    isMet(p, {
+      courseMet: (r) => ready.has(r.course) || meetsGrade(grades[r.course], r.minGrade),
+      unitsFor,
+      otherMet: have.otherMet,
+    })
+  const unitsFor = (r: UnitsRequirement) =>
+    countUnits(r, [...passedCourses(grades), ...ready], have.unitsOf)
 
   const canPlan = (p: Prereq): boolean => {
     if ('course' in p) return known.has(p.course)
-    if ('other' in p) return true
+    if ('other' in p || 'units' in p) return true
     return 'all' in p ? p.all.every(canPlan) : p.any.some(canPlan)
   }
 
   /** `inside` is the word joining the group this is part of, if any. */
   function describe(p: Prereq, inside: 'and' | 'or' | null): string | null {
-    if (isMet(p, courseMet, otherMet)) return null
+    if (met(p)) return null
     if ('other' in p) return `"${p.other}"`
+    if ('units' in p) {
+      const have = unitsFor(p)
+      return `${p.units - have}${have > 0 ? ' more' : ''} ${describeUnits(p)}`
+    }
     if ('course' in p) {
       const tooLow = grades[p.course] !== undefined
       return tooLow ? `${p.minGrade ?? 'D'} or better in ${p.course}` : p.course
     }
     const word = 'all' in p ? 'and' : 'or'
-    let parts = 'all' in p ? p.all.filter((x) => !isMet(x, courseMet, otherMet)) : p.any
+    let parts = 'all' in p ? p.all.filter((x) => !met(x)) : p.any
     if (word === 'or' && parts.some(canPlan)) parts = parts.filter(canPlan)
     if (parts.length === 1) return describe(parts[0], inside)
     const text = parts.map((x) => describe(x, word)).join(` ${word} `)

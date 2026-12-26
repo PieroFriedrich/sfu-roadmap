@@ -16,6 +16,7 @@
     "CMPT 272": ["2022/fall", "2023/fall", "2024/fall", "2026/spring"],
     "CMPT 276": ["2022/spring", "2022/summer", "2022/fall", "2023/spring", "2023/summer", "2023/fall", "2024/spring", "2024/summer", "2024/fall", "2025/spring", "2025/summer", "2025/fall", "2026/spring", "2026/summer", "2026/fall", "2027/spring", "2027/summer"],
     "CMPT 295": ["2022/spring", "2022/summer", "2022/fall", "2023/spring", "2023/summer", "2023/fall", "2024/spring", "2024/summer", "2024/fall", "2025/spring", "2025/summer", "2025/fall", "2026/spring", "2026/summer", "2026/fall", "2027/spring", "2027/summer"],
+    "CMPT 300": ["2022/spring", "2022/summer", "2022/fall", "2023/spring", "2023/summer", "2023/fall", "2024/spring", "2024/summer"],
     "CMPT 303": ["2025/spring", "2026/spring", "2027/spring"],
     "CMPT 305": ["2022/spring", "2023/spring", "2024/spring", "2026/spring", "2027/spring"],
     "CMPT 307": ["2022/spring", "2022/summer", "2022/fall", "2023/spring", "2023/summer", "2023/fall", "2024/spring", "2024/summer", "2024/fall", "2025/spring", "2025/summer", "2025/fall", "2026/spring", "2026/summer", "2026/fall", "2027/spring", "2027/summer"],
@@ -77,6 +78,7 @@
     "MATH 232": ["2022/spring", "2022/summer", "2022/fall", "2023/spring", "2023/summer", "2023/fall", "2024/spring", "2024/summer", "2024/fall", "2025/spring", "2025/summer", "2025/fall", "2026/spring", "2026/summer", "2026/fall", "2027/spring", "2027/summer"],
     "MATH 240": ["2022/spring", "2022/summer", "2022/fall", "2023/spring", "2023/summer", "2023/fall", "2024/spring", "2024/summer", "2024/fall", "2025/spring", "2025/summer", "2025/fall", "2026/spring", "2026/summer", "2026/fall", "2027/spring", "2027/summer"],
     "MSE 101W": ["2022/spring", "2023/spring", "2024/spring", "2024/fall", "2026/summer", "2027/summer"],
+    "MSE 110": ["2022/spring", "2022/summer", "2022/fall", "2023/summer", "2023/fall", "2024/summer", "2024/fall"],
     "SEE 101W": ["2022/fall", "2023/fall", "2024/fall", "2025/fall", "2026/fall"],
     "STAT 270": ["2022/spring", "2022/summer", "2022/fall", "2023/spring", "2023/summer", "2023/fall", "2024/spring", "2024/summer", "2024/fall", "2025/spring", "2025/summer", "2025/fall", "2026/spring", "2026/summer", "2026/fall", "2027/spring", "2027/summer"],
     "STAT 271": ["2023/spring", "2023/fall", "2024/spring", "2024/fall", "2025/spring", "2025/fall", "2026/spring", "2026/summer", "2026/fall", "2027/spring", "2027/summer"]

@@ -4,7 +4,7 @@ import { findVersion, parseChoice, requiredCourses } from '../lib/programs.ts'
 import { clean } from '../lib/progress.ts'
 import { courses } from './courses.ts'
 import { EXAMPLE } from './example.ts'
-import { programs } from './programs.ts'
+import { programs, unitsOf } from './programs.ts'
 import { lastUpdated, UPDATED } from './updated.ts'
 
 const { grades, included, otherMet } = EXAMPLE
@@ -24,13 +24,13 @@ describe('the example', () => {
 
   it('has only grades in courses this student could take', () => {
     const taken = courses.filter((c) => c.id in grades)
-    expect(taken.filter((c) => !isUnlocked(c, grades, met))).toEqual([])
+    expect(taken.filter((c) => !isUnlocked(c, grades, met, unitsOf))).toEqual([])
   })
 
   it('makes a plan with nothing left over', () => {
     const wanted = new Set([...requiredCourses(program, []), ...included])
     const planned = courses.filter((c) => wanted.has(c.id) && !(c.id in grades))
-    expect(planTerms(planned, grades, met, 4).unplaced).toEqual([])
+    expect(planTerms(planned, grades, met, 4, unitsOf).unplaced).toEqual([])
   })
 })
 

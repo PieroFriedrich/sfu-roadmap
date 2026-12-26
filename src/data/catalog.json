@@ -43,6 +43,10 @@
     "title": "Introduction to Computer Systems",
     "units": 4
   },
+  "CMPT 300": {
+    "title": "Operating Systems I",
+    "units": 3
+  },
   "CMPT 303": {
     "title": "Operating Systems",
     "units": 3
@@ -365,6 +369,10 @@
   },
   "MSE 101W": {
     "title": "Process, Form, and Convention in Professional Genres",
+    "units": 3
+  },
+  "MSE 110": {
+    "title": "Mechatronics Design I",
     "units": 3
   },
   "SEE 101W": {

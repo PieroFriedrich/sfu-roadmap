@@ -5,9 +5,9 @@ import '@xyflow/react/style.css'
 import { useState } from 'react'
 import './CourseBox.css'
 import './CourseGraph.css'
+import { statusName } from './data/offerings.ts'
 import { simplify } from './lib/graph.ts'
 import type { Arrow, CourseGraph as CourseGraphData } from './lib/graph.ts'
-import { STATUS_NAMES } from './types.ts'
 import type { Course, Status } from './types.ts'
 
 const WIDTH = 140
@@ -37,7 +37,7 @@ function CourseBox({ data }: NodeProps<CourseNode>) {
       >
         <strong>{course.id}</strong>
         <span>
-          {STATUS_NAMES[status]}
+          {statusName(course.id, status)}
           {data.needsMore && ' + more'}
         </span>
       </button>

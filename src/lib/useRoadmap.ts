@@ -1,5 +1,6 @@
 import { courses } from '../data/courses.ts'
-import { catalog, programs } from '../data/programs.ts'
+import { hasEnded } from '../data/offerings.ts'
+import { catalog, programs, unitsOf } from '../data/programs.ts'
 import type { Course, Grade, Status } from '../types.ts'
 import { isUnlocked, meetsGrade } from './prereqs.ts'
 import type { ProgramChoice } from './programs.ts'
@@ -19,7 +20,8 @@ export function useRoadmap() {
 
   function statusOf(course: Course): Status {
     if (meetsGrade(grades[course.id], null)) return 'completed'
-    return isUnlocked(course, grades, otherMet) ? 'available' : 'locked'
+    if (hasEnded(course.id)) return 'locked'
+    return isUnlocked(course, grades, otherMet, unitsOf) ? 'available' : 'locked'
   }
 
   function setGrade(id: string, grade: Grade | undefined) {
@@ -33,10 +35,10 @@ export function useRoadmap() {
     }))
   }
 
-  /** Without a program, lower-division courses are planned unless you leave them out. */
+  /** Without a program, lower-division courses SFU still lists are planned unless you leave them out. */
   function isPlanned(id: string): boolean {
     if (included.includes(id)) return true
-    return !excluded.includes(id) && (required?.has(id) ?? isLowerDivision(id))
+    return !excluded.includes(id) && (required?.has(id) ?? (isLowerDivision(id) && !hasEnded(id)))
   }
 
   function togglePlanned(id: string) {

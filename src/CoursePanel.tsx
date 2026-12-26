@@ -1,11 +1,13 @@
+import { statusName } from './data/offerings.ts'
+import { unitsOf } from './data/programs.ts'
 import { GradeSelect } from './GradeSelect.tsx'
 import type { Arrow } from './lib/graph.ts'
 import { isEarned } from './lib/prereqs.ts'
 import type { Roadmap } from './lib/useRoadmap.ts'
 import { PrereqText } from './PrereqText.tsx'
 import { RunsIn } from './RunsIn.tsx'
-import { STATUS_NAMES } from './types.ts'
 import type { Course, Prereq } from './types.ts'
+import { UnitsNeed } from './UnitsNeed.tsx'
 
 /** One requirement and everything inside it, ticked where it is met. */
 function Need(props: {
@@ -16,8 +18,9 @@ function Need(props: {
   onSelect: (id: string) => void
 }) {
   const { prereq, roadmap, shown, onSelect } = props
-  const met = isEarned(prereq, roadmap.grades, roadmap.otherMet)
+  const met = isEarned(prereq, roadmap.grades, roadmap.otherMet, unitsOf)
 
+  if ('units' in prereq) return <UnitsNeed need={prereq} roadmap={roadmap} />
   if ('other' in prereq) {
     return (
       <label className="check">
@@ -80,7 +83,7 @@ export function CoursePanel(props: {
     <aside className="panel" aria-label={`${course.id} details`}>
       <div className="panel-top">
         <h2>{course.id}</h2>
-        <span className={`tag ${status}`}>{STATUS_NAMES[status]}</span>
+        <span className={`tag ${status}`}>{statusName(course.id, status)}</span>
         <button
           type="button"
           className="quiet"

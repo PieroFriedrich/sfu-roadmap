@@ -1,7 +1,7 @@
+import { statusName } from './data/offerings.ts'
 import { GradeSelect } from './GradeSelect.tsx'
 import { PrereqText } from './PrereqText.tsx'
 import { RunsIn } from './RunsIn.tsx'
-import { STATUS_NAMES } from './types.ts'
 import type { Course, Grade, Status } from './types.ts'
 
 /** A course's facts, with controls for its grade and whether it is planned. */
@@ -18,7 +18,7 @@ export function CourseCard(props: {
     <div className={`card ${status}`}>
       <div className="card-top">
         <h3>{course.id}</h3>
-        <span className="tag">{STATUS_NAMES[status]}</span>
+        <span className="tag">{statusName(course.id, status)}</span>
       </div>
       <p className="title">
         {course.title} · {course.units} units

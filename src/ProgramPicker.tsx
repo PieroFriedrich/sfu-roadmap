@@ -1,5 +1,5 @@
 import { termName } from './lib/offerings.ts'
-import { compareCalendars } from './lib/programs.ts'
+import { compareCalendars, splitName } from './lib/programs.ts'
 import type { ProgramChoice } from './lib/programs.ts'
 import type { Program } from './types.ts'
 
@@ -20,7 +20,7 @@ export function ProgramPicker(props: {
     <section>
       <h2>Program</h2>
       <label className="check">
-        Your program
+        <span className="label">Your program</span>
         <select
           value={choice?.path ?? ''}
           onChange={(e) => {
@@ -31,15 +31,16 @@ export function ProgramPicker(props: {
           <option value="">None chosen</option>
           {[...names].map(([path, name]) => (
             <option key={path} value={path}>
-              {name}
+              {splitName(name).title}
             </option>
           ))}
         </select>
       </label>
       {choice && (
         <>
+          <p className="note">{splitName(names.get(choice.path)!).degree}</p>
           <label className="check">
-            Calendar
+            <span className="label">Calendar (when you started)</span>
             <select
               value={choice.calendar}
               onChange={(e) => props.onChange({ ...choice, calendar: e.target.value })}
@@ -52,7 +53,7 @@ export function ProgramPicker(props: {
             </select>
           </label>
           <p className="note">
-            Requirements can change between calendars. Ask an advisor which one applies to you.
+            Requirements change over the years. Ask an advisor if you are not sure which one applies to you.
           </p>
         </>
       )}

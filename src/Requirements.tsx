@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { catalog } from './data/programs.ts'
 import { GradeSelect } from './GradeSelect.tsx'
-import { checkRule, countsToward, coursesIn } from './lib/programs.ts'
+import { checkRule, coursesIn } from './lib/programs.ts'
+import { countsToward } from './lib/units.ts'
 import type { RequirementStatus } from './lib/programs.ts'
 import type { Roadmap } from './lib/useRoadmap.ts'
 import { ProgressCard } from './ProgressCard.tsx'
-import { STATUS_NAMES } from './types.ts'
+import { statusName } from './data/offerings.ts'
 import type { Grades, Program, Rule } from './types.ts'
 
 function describe({ status, byHand }: RequirementStatus): string {
@@ -37,7 +38,7 @@ function Choice({ id, roadmap }: { id: string; roadmap: Roadmap }) {
       <span className="name">
         {id}: {catalog[id]?.title}
       </span>
-      {status && <span className={`tag ${status}`}>{STATUS_NAMES[status]}</span>}
+      {status && <span className={`tag ${status}`}>{statusName(id, status)}</span>}
       <GradeSelect id={id} grade={roadmap.grades[id]} onChange={roadmap.setGrade} />
       {!course && <span className="note">No recent SFU outline</span>}
       {course && status !== 'completed' && (
@@ -63,7 +64,7 @@ function Item(props: { item: RequirementStatus; roadmap: Roadmap; ifPlanned: Gra
   const percent = (share: number) => `${Math.round(share * 100)}%`
 
   return (
-    <li>
+    <li className={met ? 'done' : undefined}>
       <details>
         <summary>
           <span className="name">{requirement.title}</span>
@@ -71,7 +72,7 @@ function Item(props: { item: RequirementStatus; roadmap: Roadmap; ifPlanned: Gra
             {describe(item)}
             {planned > status.have && `, ${planned} with your plan`}
           </span>
-          {status.counting !== 'check' && (
+          {status.counting !== 'check' && !met && (
             <span className="bar" aria-hidden="true">
               <span className="planned" style={{ width: percent(planned / status.need) }} />
               <span className="done" style={{ width: percent(item.share) }} />

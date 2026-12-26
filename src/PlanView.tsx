@@ -1,8 +1,10 @@
 import { offerings } from './data/offerings.ts'
+import { unitsOf } from './data/programs.ts'
 import { formatDate } from './lib/dates.ts'
 import {
   describePattern,
   firstTerm,
+  isGone,
   mayRun,
   patternOf,
   termName,
@@ -33,16 +35,20 @@ export function PlanView({ roadmap }: { roadmap: Roadmap }) {
   const byUrgency = [...planned].sort(
     (a, b) => seasonsOf(a.id) - seasonsOf(b.id) || chains.get(b.id)! - chains.get(a.id)!,
   )
-  const plan = planTerms(byUrgency, grades, otherMet, maxPerTerm, (id, term) =>
+  const plan = planTerms(byUrgency, grades, otherMet, maxPerTerm, unitsOf, (id, term) =>
     mayRun(id, names[term], offerings),
   )
   const rare = plan.terms.flat().filter((id) => patternOf(id, offerings)?.isRare)
   const ready = new Set(plan.terms.flat())
   const courseOf = (id: string) => courses.find((c) => c.id === id)!
-  const unitsOf = (ids: string[]) => ids.reduce((sum, id) => sum + courseOf(id).units, 0)
+  const totalUnits = (ids: string[]) => ids.reduce((sum, id) => sum + unitsOf(id), 0)
 
   function whyNot(id: string): string {
-    const missing = describeMissing(courseOf(id).prereq, { grades, otherMet, ready }, listed)
+    const missing = describeMissing(courseOf(id).prereq, { grades, otherMet, ready, unitsOf }, listed)
+    if (isGone(id, offerings)) {
+      const last = termName(offerings.courses[id]!.at(-1)!)
+      return `has not been listed since ${last}. Ask an advisor if it will run again or what can replace it`
+    }
     if (missing) return `needs ${missing}`
     return 'has only run in summer, so tick "Take courses in summer" to include it'
   }
@@ -100,7 +106,7 @@ export function PlanView({ roadmap }: { roadmap: Roadmap }) {
             <div className="card-top">
               <h2>{termName(names[i])}</h2>
               <span className="note">
-                Term {i + 1} · {unitsOf(term)} units
+                Term {i + 1} · {totalUnits(term)} units
               </span>
             </div>
             {term.length === 0 && (
@@ -122,7 +128,7 @@ export function PlanView({ roadmap }: { roadmap: Roadmap }) {
       {plan.unplaced.length > 0 && (
         <div className="choice">
           <h2 className="warning">Not placed yet ({plan.unplaced.length})</h2>
-          <p>Plan or tick off what these need, and they will join the terms above.</p>
+          <p>Plan or tick off what these need, and they will join the terms above if SFU still offers them.</p>
           <ul className="unplaced">
             {plan.unplaced.map((id) => (
               <li key={id}>

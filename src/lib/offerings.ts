@@ -7,6 +7,8 @@ export type Season = (typeof SEASONS)[number]
 /** A season counts as usual when a course was listed in this many of its last few terms. */
 const USUAL = 2
 const LAST = 3
+/** A course not listed in this many terms, or two years, may have been replaced. */
+const GONE = 6
 
 const parts = (term: string) => {
   const [year, season] = term.split('/')
@@ -65,8 +67,15 @@ export function patternOf(id: string, { terms, courses }: Offerings): Pattern | 
   return { seasons: SEASONS.filter((s) => of(s, listed).length > 0), isRare: true }
 }
 
+/** Whether SFU has stopped listing a course. It may come back, but nobody should plan on it. */
+export function isGone(id: string, { terms, courses }: Offerings): boolean {
+  const listed = courses[id] ?? []
+  return listed.length > 0 && !terms.slice(-GONE).some((t) => listed.includes(t))
+}
+
 /** Whether to expect a course in a term. True when nothing is known about the course. */
 export function mayRun(id: string, term: string, offerings: Offerings): boolean {
+  if (isGone(id, offerings)) return false
   const pattern = patternOf(id, offerings)
   return (
     pattern === null ||
@@ -80,10 +89,9 @@ export function describePattern(id: string, offerings: Offerings): string | null
   const pattern = patternOf(id, offerings)
   if (!pattern) return null
   const { seasons, isRare } = pattern
-  if (isRare) {
-    const last = offerings.courses[id]!.at(-1)!
-    return `Rarely runs. Most recent listing: ${termName(last)}`
-  }
+  const last = termName(offerings.courses[id]!.at(-1)!)
+  if (isGone(id, offerings)) return `Not listed since ${last}. Ask an advisor if it will run again or what can replace it`
+  if (isRare) return `Rarely runs. Most recent listing: ${last}`
   if (seasons.length === SEASONS.length) return 'Usually runs every term'
   return `Usually runs in ${seasons.join(' and ')}${seasons.length === 1 ? ' only' : ''}`
 }

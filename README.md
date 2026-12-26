@@ -46,7 +46,7 @@ On a phone, the roadmap becomes a list of steps. Your progress stays in your bro
 </picture>
 
 ### Courses covered
-It covers two programs, Computing Science and Software Systems (both BSc), and 77 courses.
+It covers two programs, Computing Science and Software Systems (both BSc), and 79 courses. Requirements are included for every calendar from Fall 2023 to Spring 2027, so you can pick the term you started.
 
 ## How it works
 
@@ -89,8 +89,8 @@ Signing in on `localhost` uses a separate test database, which may be cleared at
 ## Limits
 
 - Terms are a guess from past listings. SFU can cancel a course or change when it runs.
-- Some requirements, such as GPA and "15 upper division CMPT units", have to be ticked off by hand.
-- A few courses are left out because SFU has no recent outline for them.
+- Some requirements, such as GPA and transfer credit, have to be ticked off by hand.
+- A few courses are left out because SFU has no recent outline for them. Others are marked "Not listed" because SFU hasn't offered them for two years.
 
 ## Built with Claude Code
 

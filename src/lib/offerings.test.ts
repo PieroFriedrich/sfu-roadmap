@@ -3,6 +3,7 @@ import type { Offerings } from '../types.ts'
 import {
   describePattern,
   firstTerm,
+  isGone,
   mayRun,
   nextTerm,
   patternOf,
@@ -20,6 +21,7 @@ const data: Offerings = {
     FALL: ['2024/fall', '2025/fall', '2026/fall'],
     ENDED: ['2024/spring', '2024/fall', '2025/fall', '2026/fall'],
     RARE: ['2025/summer'],
+    GONE: ['2024/spring', '2024/summer', '2024/fall', '2025/spring'],
     NONE: [],
   },
 }
@@ -83,11 +85,19 @@ describe('mayRun', () => {
   })
 })
 
+describe('isGone', () => {
+  it('is true after two years without a listing', () => {
+    expect(['GONE', 'RARE', 'FALL', 'NONE'].filter((id) => isGone(id, data))).toEqual(['GONE'])
+    expect(mayRun('GONE', '2028/spring', data)).toBe(false)
+  })
+})
+
 describe('describePattern', () => {
   it.each([
     ['ALWAYS', 'Usually runs every term'],
     ['FALL', 'Usually runs in fall only'],
     ['RARE', 'Rarely runs. Most recent listing: Summer 2025'],
+    ['GONE', 'Not listed since Spring 2025. Ask an advisor if it will run again or what can replace it'],
     ['NONE', null],
   ])('%s: %s', (id, text) => expect(describePattern(id, data)).toBe(text))
 })

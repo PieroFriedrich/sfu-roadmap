@@ -354,6 +354,33 @@
     "source": "2027/spring/cmpt/295/d100"
   },
   {
+    "id": "CMPT 300",
+    "title": "Operating Systems I",
+    "units": 3,
+    "prereqText": "CMPT 225 and (CMPT 295 or ENSC 254), all with a minimum grade of C-.",
+    "prereq": {
+      "all": [
+        {
+          "course": "CMPT 225",
+          "minGrade": "C-"
+        },
+        {
+          "any": [
+            {
+              "course": "CMPT 295",
+              "minGrade": "C-"
+            },
+            {
+              "course": "ENSC 254",
+              "minGrade": "C-"
+            }
+          ]
+        }
+      ]
+    },
+    "source": "2024/summer/cmpt/300/d100"
+  },
+  {
     "id": "CMPT 303",
     "title": "Operating Systems",
     "units": 3,
@@ -552,7 +579,8 @@
     "prereq": {
       "all": [
         {
-          "other": "60 units completed"
+          "units": 60,
+          "tick": "60 units completed"
         },
         {
           "any": [
@@ -1068,7 +1096,19 @@
     "units": 3,
     "prereqText": "Completion of nine units in Computing Science upper division courses or, in exceptional cases, permission of the instructor.",
     "prereq": {
-      "other": "Nine upper division CMPT units, or permission of the instructor"
+      "any": [
+        {
+          "units": 9,
+          "minLevel": 300,
+          "subjects": [
+            "CMPT"
+          ],
+          "tick": "Nine upper division CMPT units, or permission of the instructor"
+        },
+        {
+          "other": "Permission of the instructor"
+        }
+      ]
     },
     "source": "2026/fall/cmpt/413/d100"
   },
@@ -1358,7 +1398,12 @@
           ]
         },
         {
-          "other": "15 upper division CMPT units"
+          "units": 15,
+          "minLevel": 300,
+          "subjects": [
+            "CMPT"
+          ],
+          "tick": "15 upper division CMPT units"
         }
       ]
     },
@@ -1407,7 +1452,9 @@
           ]
         },
         {
-          "other": "15 upper division units"
+          "units": 15,
+          "minLevel": 300,
+          "tick": "15 upper division units"
         }
       ]
     },
@@ -1493,7 +1540,12 @@
     "prereq": {
       "all": [
         {
-          "other": "15 upper division CMPT units"
+          "units": 15,
+          "minLevel": 300,
+          "subjects": [
+            "CMPT"
+          ],
+          "tick": "15 upper division CMPT units"
         },
         {
           "other": "Successful Capstone Project Proposal"
@@ -1756,6 +1808,14 @@
     "prereqText": "",
     "prereq": null,
     "source": "2026/summer/mse/101w/d100"
+  },
+  {
+    "id": "MSE 110",
+    "title": "Mechatronics Design I",
+    "units": 3,
+    "prereqText": "",
+    "prereq": null,
+    "source": "2024/fall/mse/110/d100"
   },
   {
     "id": "SEE 101W",

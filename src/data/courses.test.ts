@@ -15,6 +15,21 @@ function problems(prereq: unknown): string[] {
     const items = p[keys]
     return Array.isArray(items) && items.length > 0 ? items.flatMap(problems) : bad
   }
+  if (keys.split(',').includes('units')) {
+    const { units, minLevel, subjects, tick, ...rest } = p
+    const ok =
+      typeof units === 'number' &&
+      units > 0 &&
+      typeof tick === 'string' &&
+      tick !== '' &&
+      (minLevel === undefined || typeof minLevel === 'number') &&
+      (subjects === undefined ||
+        (Array.isArray(subjects) &&
+          subjects.length > 0 &&
+          subjects.every((s) => typeof s === 'string' && /^[A-Z]+$/.test(s)))) &&
+      Object.keys(rest).length === 0
+    return ok ? [] : bad
+  }
   if (keys === 'other') return typeof p.other === 'string' && p.other !== '' ? [] : bad
   if (keys === 'course,minGrade' || keys === 'concurrent,course,minGrade') {
     const ok =

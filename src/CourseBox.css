@@ -51,3 +51,10 @@
 .box.faded {
   opacity: 0.35;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .box {
+    transition-duration: 0.2s;
+    transition-property: background-color, border-color, color, opacity;
+  }
+}

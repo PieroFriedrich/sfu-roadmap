@@ -8,8 +8,10 @@ import {
   coursesIn,
   findVersion,
   groupOf,
+  needsFirstSteps,
   parseChoice,
   requiredCourses,
+  splitName,
 } from './programs.ts'
 
 const catalog: Catalog = {
@@ -66,6 +68,7 @@ describe('requiredCourses', () => {
       { id: 'core', rule: { all: ['A 1'] } },
       { id: 'choice', rule: { count: 1, of: ['B 1', 'C 1'] } },
       { id: 'single', rule: { count: 1, of: ['D 1'] } },
+      { id: 'areas', rule: { areas: 1, of: { x: ['A 1', 'F 1'] }, mustInclude: ['A 1'] } },
       { id: 'overlap', rule: { all: ['A 1', 'E 1'] } },
     ],
   } as unknown as Program
@@ -85,6 +88,22 @@ describe('requiredCourses', () => {
 
   it("ignores another program's marks", () => {
     expect(required('2027/spring/c/d#single')).toEqual(['A 1', 'D 1', 'E 1'])
+  })
+})
+
+describe('splitName', () => {
+  it('separates the degree', () => {
+    expect(splitName('A Major (Bachelor of Science)')).toEqual({ title: 'A Major', degree: 'Bachelor of Science' })
+    expect(splitName('A Minor')).toEqual({ title: 'A Minor', degree: undefined })
+  })
+})
+
+describe('needsFirstSteps', () => {
+  it('is over once there is a program and something ticked off', () => {
+    const program = {} as Program
+    expect(needsFirstSteps(undefined, new Set(['x']))).toBe(true)
+    expect(needsFirstSteps(program, new Set())).toBe(true)
+    expect(needsFirstSteps(program, new Set(['x']))).toBe(false)
   })
 })
 

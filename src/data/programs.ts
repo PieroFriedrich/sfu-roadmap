@@ -11,3 +11,6 @@ export const catalog: Catalog = {
   ...catalogData,
   ...Object.fromEntries(courses.map((c) => [c.id, { title: c.title, units: c.units }])),
 }
+
+/** How many units a course is worth, or 0 when unknown. */
+export const unitsOf = (id: string) => catalog[id]?.units ?? 0

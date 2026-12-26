@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { courses } from '../data/courses.ts'
+import { hasEnded } from '../data/offerings.ts'
 import { programs } from '../data/programs.ts'
 import type { Course, Grades, Prereq } from '../types.ts'
-import { buildGraph, coursesToShow, inSteps, simplify, unmetOthers } from './graph.ts'
+import { buildGraph, coursesToShow, inSteps, needsMoreThanCourses, simplify } from './graph.ts'
 import { requirementKey, requiredCourses } from './programs.ts'
 
 const program = programs.find((p) => p.path.startsWith('computing-science/major/'))!
@@ -11,7 +12,7 @@ function show(options: { grades?: Grades; plan?: string[]; metByHand?: string[] 
   const { grades = {}, plan = [], metByHand = [] } = options
   const required = requiredCourses(program, metByHand)
   const isPlanned = (id: string) => plan.includes(id) || required.has(id)
-  return coursesToShow(courses, { program, grades, metByHand, isPlanned })
+  return coursesToShow(courses, { program, grades, metByHand, isPlanned, hasEnded })
 }
 const idsOf = (list: Course[]) => list.map((c) => c.id)
 const arrowsTo = (id: string, list: Course[]) =>
@@ -25,9 +26,10 @@ describe('coursesToShow', () => {
   it('shows lower-division and picked courses without a program', () => {
     const isPlanned = (id: string) => id === 'CMPT 431'
     const shown = coursesToShow(courses, {
-      program: undefined, grades: { 'CMPT 371': 'B' }, metByHand: [], isPlanned,
+      program: undefined, grades: { 'CMPT 371': 'B' }, metByHand: [], isPlanned, hasEnded,
     })
     expect(idsOf(shown)).toEqual(expect.arrayContaining(['CMPT 120', 'CMPT 371', 'CMPT 431']))
+    expect(idsOf(shown), 'no longer listed by SFU').not.toContain('MSE 110')
     expect(idsOf(shown)).not.toContain('CMPT 307')
   })
 
@@ -119,7 +121,7 @@ describe('simplify', () => {
     for (const p of programs) {
       const required = requiredCourses(p, [])
       const shown = coursesToShow(courses, {
-        program: p, grades: {}, metByHand: [], isPlanned: (id) => required.has(id),
+        program: p, grades: {}, metByHand: [], isPlanned: (id) => required.has(id), hasEnded,
       })
       const { arrows } = buildGraph(shown)
       const kept = simplify(arrows)
@@ -134,7 +136,7 @@ describe('inSteps', () => {
     for (const p of [undefined, ...programs]) {
       const required = p && requiredCourses(p, [])
       const isPlanned = (id: string) => required?.has(id) ?? false
-      const shown = coursesToShow(courses, { program: p, grades: {}, metByHand: [], isPlanned })
+      const shown = coursesToShow(courses, { program: p, grades: {}, metByHand: [], isPlanned, hasEnded })
       const graph = buildGraph(shown)
       const { steps, alone } = inSteps(graph)
       expect(idsOf([...steps.flat(), ...alone]).sort()).toEqual(idsOf(shown).sort())
@@ -153,9 +155,15 @@ describe('inSteps', () => {
   })
 })
 
-describe('unmetOthers', () => {
-  it('lists only what is not ticked off', () => {
-    const c = { prereq: { all: [{ other: 'x' }, { other: 'y' }] } } as Course
-    expect(unmetOthers(c, new Set(['x']))).toEqual(['y'])
+describe('needsMoreThanCourses', () => {
+  const c = { prereq: { all: [{ other: 'x' }, { units: 3, tick: 'y' }] } } as Course
+  const needsMore = (grades: Grades, ticked: string[]) =>
+    needsMoreThanCourses(c, grades, new Set(ticked), () => 3)
+
+  it('is true until everything is ticked off or counted', () => {
+    expect(needsMore({}, ['x'])).toBe(true)
+    expect(needsMore({ 'A 1': 'B' }, [])).toBe(true)
+    expect(needsMore({ 'A 1': 'B' }, ['x'])).toBe(false)
+    expect(needsMore({}, ['x', 'y'])).toBe(false)
   })
 })

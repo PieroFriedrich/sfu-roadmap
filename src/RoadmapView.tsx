@@ -1,7 +1,10 @@
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react'
 import { CoursePanel } from './CoursePanel.tsx'
-import { programs } from './data/programs.ts'
-import { buildGraph, coursesToShow, unmetOthers } from './lib/graph.ts'
+import { hasEnded } from './data/offerings.ts'
+import { programs, unitsOf } from './data/programs.ts'
+import { FirstSteps } from './FirstSteps.tsx'
+import { buildGraph, coursesToShow, needsMoreThanCourses } from './lib/graph.ts'
+import { needsFirstSteps } from './lib/programs.ts'
 import type { Roadmap } from './lib/useRoadmap.ts'
 import { PhoneRoadmap } from './PhoneRoadmap.tsx'
 import { ProgramPicker } from './ProgramPicker.tsx'
@@ -18,6 +21,9 @@ function subscribe(listener: () => void) {
   return () => phone.removeEventListener('change', listener)
 }
 
+/** Wide enough for the card to sit beside the graph. Matches App.css. */
+const wide = window.matchMedia('(min-width: 1200px)')
+
 /** The graph, filling the screen, with a card on the side. */
 export function RoadmapView(props: {
   roadmap: Roadmap
@@ -27,9 +33,10 @@ export function RoadmapView(props: {
   const { roadmap } = props
   const { courses, program, grades, statusOf, isPlanned } = roadmap
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [hasTicked, setHasTicked] = useState(false)
   const isPhone = useSyncExternalStore(subscribe, () => phone.matches)
   const metByHand = roadmap.progress.metByHand
-  const shown = coursesToShow(courses, { program, grades, metByHand, isPlanned })
+  const shown = coursesToShow(courses, { program, grades, metByHand, isPlanned, hasEnded })
   const shownIds = new Set(shown.map((c) => c.id))
   const graph = buildGraph(shown)
   const selected = shown.find((c) => c.id === selectedId)
@@ -37,10 +44,16 @@ export function RoadmapView(props: {
     graph,
     statusOf,
     needsMore: (c: Course) =>
-      statusOf(c) === 'locked' && unmetOthers(c, roadmap.otherMet).length > 0,
+      statusOf(c) === 'locked' &&
+      !hasEnded(c.id) &&
+      needsMoreThanCourses(c, grades, roadmap.otherMet, unitsOf),
     selected: selected?.id ?? null,
     onSelect: setSelectedId,
   }
+
+  const hasGrades = Object.values(grades).some(Boolean)
+  // Ticking a box in the first steps doesn't close them, since there may be more to tick.
+  const isNew = !hasGrades && (hasTicked || needsFirstSteps(program, roadmap.otherMet))
 
   useEffect(() => {
     const close = (event: KeyboardEvent) => {
@@ -77,7 +90,11 @@ export function RoadmapView(props: {
         className={selected ? 'panel program-card behind' : 'panel program-card'}
         aria-label="Your program"
       >
-        {roadmap.groups && <ProgressCard groups={roadmap.groups} isLink />}
+        {isNew ? (
+          <FirstSteps roadmap={roadmap} isOpen={wide.matches} onTick={() => setHasTicked(true)} />
+        ) : (
+          roadmap.groups && <ProgressCard groups={roadmap.groups} isLink />
+        )}
         <ProgramPicker
           programs={programs}
           choice={roadmap.choice}

@@ -1,5 +1,6 @@
 import type { Catalog, Grades, Program, Requirement, Rule } from '../types.ts'
 import { meetsGrade } from './prereqs.ts'
+import { countUnits, levelOf } from './units.ts'
 
 export type RuleStatus = {
   met: boolean
@@ -9,24 +10,8 @@ export type RuleStatus = {
   counting: 'courses' | 'units' | 'areas' | 'check'
 }
 
-/** The number in a course ID, so 105 for "CMPT 105W". */
-export const levelOf = (id: string) => parseInt(id.split(' ')[1])
-
 /** 100 and 200-level courses, which SFU calls lower division. */
 export const isLowerDivision = (id: string) => levelOf(id) < 300
-
-type UnitsRule = Extract<Rule, { units: number }>
-
-/** Whether a course passes every filter of a rule that counts units. */
-export function countsToward(rule: UnitsRule, id: string): boolean {
-  const [subject] = id.split(' ')
-  return (
-    (rule.minLevel === undefined || levelOf(id) >= rule.minLevel) &&
-    (rule.subjects?.includes(subject) ?? true) &&
-    (rule.of?.includes(id) ?? true) &&
-    !rule.exclude?.includes(id)
-  )
-}
 
 /** How far the grades earned so far go toward a rule. */
 export function checkRule(rule: Rule, grades: Grades, catalog: Catalog): RuleStatus {
@@ -41,9 +26,7 @@ export function checkRule(rule: Rule, grades: Grades, catalog: Catalog): RuleSta
     return { met: have >= rule.count, have, need: rule.count, counting: 'courses' }
   }
   if ('units' in rule) {
-    const have = Object.keys(grades)
-      .filter((id) => passed(id) && countsToward(rule, id))
-      .reduce((sum, id) => sum + (catalog[id]?.units ?? 0), 0)
+    const have = countUnits(rule, Object.keys(grades).filter(passed), (id) => catalog[id]?.units ?? 0)
     return { met: have >= rule.units, have, need: rule.units, counting: 'units' }
   }
   if ('areas' in rule) {
@@ -151,9 +134,21 @@ export function requiredCourses(program: Program, metByHand: string[]): Set<stri
     program.requirements.flatMap(({ id, rule }) => {
       if (metByHand.includes(requirementKey(program, id))) return []
       if ('all' in rule) return rule.all
+      if ('areas' in rule) return rule.mustInclude ?? []
       return 'count' in rule && rule.count === rule.of.length ? rule.of : []
     }),
   )
+}
+
+/** Whether someone still has to choose a program, or say what high school math they have. */
+export function needsFirstSteps(program: Program | undefined, otherMet: ReadonlySet<string>): boolean {
+  return !program || otherMet.size === 0
+}
+
+/** Splits a name such as "Software Systems Major (Bachelor of Science)" into program and degree. */
+export function splitName(name: string): { title: string; degree: string | undefined } {
+  const match = name.match(/^(.+?) \((.+)\)$/)
+  return { title: match?.[1] ?? name, degree: match?.[2] }
 }
 
 const TERMS = ['spring', 'summer', 'fall']

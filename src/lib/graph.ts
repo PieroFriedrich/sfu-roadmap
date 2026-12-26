@@ -1,6 +1,7 @@
 import type { Course, Grades, Prereq, Program } from '../types.ts'
-import { listRequirements, meetsGrade } from './prereqs.ts'
+import { isEarned, listRequirements, meetsGrade } from './prereqs.ts'
 import { coursesIn, isLowerDivision, requirementKey } from './programs.ts'
+import type { UnitsOf } from './units.ts'
 
 export type Arrow = {
   from: string
@@ -16,6 +17,8 @@ type Choices = {
   grades: Grades
   metByHand: string[]
   isPlanned: (id: string) => boolean
+  /** Whether SFU has stopped listing a course. */
+  hasEnded: (id: string) => boolean
 }
 
 /**
@@ -24,10 +27,10 @@ type Choices = {
  * out. Long lists of electives would crowd the graph, so only the ones you pick are drawn.
  */
 export function coursesToShow(courses: Course[], choices: Choices): Course[] {
-  const { program, grades, metByHand, isPlanned } = choices
+  const { program, grades, metByHand, isPlanned, hasEnded } = choices
   const picked = (id: string) => meetsGrade(grades[id], null) || isPlanned(id)
   const show = new Set<string>()
-  if (!program) courses.forEach((c) => isLowerDivision(c.id) && show.add(c.id))
+  if (!program) courses.forEach((c) => isLowerDivision(c.id) && !hasEnded(c.id) && show.add(c.id))
   for (const { id, rule } of program?.requirements ?? []) {
     if (!('all' in rule || 'count' in rule)) continue
     if (metByHand.includes(requirementKey(program!, id))) continue
@@ -44,7 +47,7 @@ export function coursesToShow(courses: Course[], choices: Choices): Course[] {
  */
 function keepShown(prereq: Prereq, shown: ReadonlySet<string>): Prereq | null {
   if ('course' in prereq) return shown.has(prereq.course) ? prereq : null
-  if ('other' in prereq) return prereq
+  if ('other' in prereq || 'units' in prereq) return prereq
   if ('all' in prereq) {
     const parts = prereq.all.map((p) => keepShown(p, shown))
     return parts.every((p) => p !== null) ? { all: parts } : null
@@ -56,7 +59,7 @@ function keepShown(prereq: Prereq, shown: ReadonlySet<string>): Prereq | null {
 /** Courses in a requirement, and whether each has no alternative. */
 function arrowsFrom(prereq: Prereq, required: boolean): { from: string; required: boolean }[] {
   if ('course' in prereq) return [{ from: prereq.course, required }]
-  if ('other' in prereq) return []
+  if ('other' in prereq || 'units' in prereq) return []
   if ('all' in prereq) return prereq.all.flatMap((p) => arrowsFrom(p, required))
   return prereq.any.flatMap((p) => arrowsFrom(p, false))
 }
@@ -117,7 +120,16 @@ export function inSteps({ courses, arrows }: CourseGraph): { steps: Course[][]; 
   return { steps: steps.filter(Boolean), alone: courses.filter((c) => !linked.has(c.id)) }
 }
 
-/** Non-course requirements you haven't ticked off, such as "One W course". */
-export function unmetOthers(course: Course, otherMet: ReadonlySet<string>): string[] {
-  return listRequirements(course.prereq).others.filter((o) => !otherMet.has(o))
+/** Whether something other than a course is still missing, such as units or "One W course". */
+export function needsMoreThanCourses(
+  course: Course,
+  grades: Grades,
+  otherMet: ReadonlySet<string>,
+  unitsOf: UnitsOf,
+): boolean {
+  const { units, others } = listRequirements(course.prereq)
+  return (
+    others.some((o) => !otherMet.has(o)) ||
+    units.some((u) => !isEarned(u, grades, otherMet, unitsOf))
+  )
 }
